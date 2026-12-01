@@ -52,22 +52,28 @@ function prepareExpenseData(expense) {
 }
 
 // Извличане на всички разходи на потребителя.
-export async function getExpenses(userId) {
-  const { data, error } = await supabase
+// Извличане на разходите на потребителя.
+export async function getExpenses(userId, limit = null) {
+  let query = supabase
     .from('expenses')
     .select(VEHICLE_SELECT)
     .eq('user_id', userId)
     .order('expense_date', { ascending: false })
     .order('created_at', { ascending: false });
 
+  if (limit !== null) {
+    query = query.limit(limit);
+  }
+
+  const { data, error } = await query;
+
   if (error) {
     console.error('Get expenses error:', error);
     throw error;
   }
 
-  return data;
+  return data || [];
 }
-
 // Извличане на конкретен разход.
 export async function getExpenseById(expenseId, userId) {
   const { data, error } = await supabase

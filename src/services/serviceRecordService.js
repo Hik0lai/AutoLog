@@ -171,5 +171,39 @@ export async function deleteServiceRecord(recordId) {
   return true;
 }
 
+export async function getRecentServiceRecords(userId, limit = 5) {
+  if (!userId) {
+    throw new Error('Не е идентифициран потребител.');
+  }
+
+  const { data, error } = await supabase
+    .from('service_records')
+    .select(`
+      *,
+      vehicle:vehicles (
+        id,
+        brand,
+        model,
+        registration_number,
+        mileage
+      )
+    `)
+    .eq('user_id', userId)
+    .order('service_date', { ascending: false })
+    .order('created_at', { ascending: false })
+    .limit(limit);
+
+  if (error) {
+    console.error(
+      'Грешка при зареждане на последните обслужвания:',
+      error
+    );
+
+    throw error;
+  }
+
+  return data || [];
+}
+
 
 

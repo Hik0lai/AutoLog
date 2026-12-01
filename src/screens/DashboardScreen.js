@@ -28,6 +28,8 @@ import { getCombinedExpenses } from '../services/expenseService';
 import { getReminders } from '../services/reminderService';
 import { supabase } from '../services/supabase';
 
+import RecentActivity from '../components/dashboard/RecentActivity';
+
 import {
   categoryIcons,
   getReminderStatus,
@@ -748,29 +750,7 @@ export default function DashboardScreen() {
       )}
 
       {/* Recent activity */}
-      <Text style={styles.sectionTitle}>
-        Последна активност
-      </Text>
-
-      <View style={styles.infoCard}>
-        <View style={styles.infoIcon}>
-          <Ionicons
-            name="time-outline"
-            size={23}
-            color={colors.primary}
-          />
-        </View>
-
-        <View style={styles.infoText}>
-          <Text style={styles.infoTitle}>
-            Все още няма дейности
-          </Text>
-
-          <Text style={styles.infoDescription}>
-            Сервизната история ще се показва тук.
-          </Text>
-        </View>
-      </View>
+      <RecentActivity />
     </ScrollView>
   );
 }
