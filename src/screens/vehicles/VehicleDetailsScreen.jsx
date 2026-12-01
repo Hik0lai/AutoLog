@@ -27,6 +27,7 @@ import {
 } from '../../services/vehicleService';
 
 import CustomAlert from '../../components/common/CustomAlert';
+import FuelConsumptionCard from '../../components/vehicles/FuelConsumptionCard';
 
 export default function VehicleDetailsScreen({ route, navigation }) {
   const initialVehicle = route.params?.vehicle;
@@ -372,6 +373,13 @@ export default function VehicleDetailsScreen({ route, navigation }) {
             isLast
           />
         </View>
+
+        {/* Fuel consumption */}
+        <FuelConsumptionCard
+          vehicleId={vehicle.id}
+          primaryFuel={vehicle.primary_fuel}
+          additionalFuel={vehicle.additional_fuel}
+        />
 
         {/* Vehicle management */}
         <Text style={styles.sectionTitle}>

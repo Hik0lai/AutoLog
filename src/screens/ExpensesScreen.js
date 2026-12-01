@@ -1,4 +1,3 @@
-
 import { useCallback, useMemo, useState } from 'react';
 import {
   View,
@@ -20,6 +19,8 @@ import typography from '../constants/typography';
 import { useAuth } from '../context/AuthContext';
 import { getVehicles } from '../services/vehicleService';
 import { getCombinedExpenses } from '../services/expenseService';
+
+import FuelConsumptionCard from '../components/vehicles/FuelConsumptionCard';
 
 const CATEGORIES = [
   {
@@ -521,6 +522,17 @@ export default function ExpensesScreen({ navigation }) {
     [vehicles]
   );
 
+  // Избраният автомобил за статистиката на горивото.
+  const selectedVehicle = useMemo(
+    () =>
+      vehicleFilter === 'all'
+        ? null
+        : vehicles.find(
+            (vehicle) => vehicle.id === vehicleFilter
+          ) || null,
+    [vehicles, vehicleFilter]
+  );
+
   const categoryOptions = [
     {
       value: 'all',
@@ -797,6 +809,23 @@ export default function ExpensesScreen({ navigation }) {
           setExpandedFilter(null);
         }}
       />
+
+      {/* Fuel consumption statistics */}
+      {selectedVehicle && (
+        <View style={{ marginBottom: spacing.lg }}>
+          <FuelConsumptionCard
+            key={`${selectedVehicle.id}-${refreshing}`}
+            vehicleId={selectedVehicle.id}
+            primaryFuel={selectedVehicle.primary_fuel}
+            additionalFuel={selectedVehicle.additional_fuel}
+          />
+
+          <Text style={styles.fuelHistoryNote}>
+            Статистика за цялата история на зарежданията,
+            независимо от избрания период и категория.
+          </Text>
+        </View>
+      )}
 
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>
@@ -1144,6 +1173,13 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     borderTopWidth: 1,
     borderTopColor: colors.border,
+  },
+
+  fuelHistoryNote: {
+    color: colors.textSecondary,
+    fontSize: typography.sizes.xs,
+    lineHeight: 18,
+    marginTop: spacing.sm,
   },
 
   fuelInfoText: {
