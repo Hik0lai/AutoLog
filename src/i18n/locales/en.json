@@ -13,7 +13,13 @@
     "understood": "OK",
     "retry": "Try again",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "seeAll": "See all",
+    "loadError": "Unable to load",
+    "tapToRetry": "Tap to try again.",
+    "vehicle": "Vehicle",
+    "mileageValue": "{{value}} km",
+    "yearValue": "{{year}}"
   },
   "navigation": {
     "home": "Home",
@@ -57,5 +63,56 @@
   "languages": {
     "bg": "Български",
     "en": "English"
+  },
+  "dashboard": {
+    "greeting": "Welcome!",
+    "title": "My AutoLog",
+    "garage": "My garage",
+    "loadingVehicles": "Loading vehicles...",
+    "addVehicle": "Add vehicle",
+    "emptyGarage": "Your garage is empty",
+    "noVehicles": "No vehicles added yet",
+    "myVehicle": "My vehicle",
+    "summary": "Overview",
+    "vehicles": "Vehicles",
+    "monthlyExpenses": "Expenses this month",
+    "reminders": "Reminders",
+    "loadingReminders": "Loading reminders",
+    "noActiveReminders": "No active reminders",
+    "createReminder": "Create a reminder for your vehicle.",
+    "previousVehicle": "Previous vehicle",
+    "nextVehicle": "Next vehicle"
+  },
+  "reminderStatus": {
+    "completed": "Completed",
+    "active": "Active",
+    "overdueDays_one": "Overdue by {{count}} day",
+    "overdueDays_other": "Overdue by {{count}} days",
+    "remainingDays_one": "{{count}} day remaining",
+    "remainingDays_other": "{{count}} days remaining",
+    "dueToday": "Due today",
+    "overdueKm": "Overdue by {{distance}} km",
+    "remainingKm": "{{distance}} km remaining",
+    "mileageReached": "Target mileage reached"
+  },
+  "activity": {
+    "title": "Recent activity",
+    "loading": "Loading recent activities.",
+    "emptyTitle": "No activities yet",
+    "emptyDescription": "Recent services and expenses will appear here.",
+    "service": "Service",
+    "expense": "Expense",
+    "categories": {
+      "fuel": "Refuelling",
+      "repairs": "Repairs and maintenance",
+      "consumables": "Consumables",
+      "insurance": "Insurance",
+      "fees": "Taxes and fees",
+      "vignette": "Vignette",
+      "inspection": "Technical inspection",
+      "parking": "Parking",
+      "car_wash": "Car wash",
+      "other": "Other expense"
+    }
   }
 }

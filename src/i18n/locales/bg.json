@@ -13,7 +13,13 @@
     "understood": "Разбрах",
     "retry": "Опитай отново",
     "yes": "Да",
-    "no": "Не"
+    "no": "Не",
+    "seeAll": "Виж всички",
+    "loadError": "Неуспешно зареждане",
+    "tapToRetry": "Натисни, за да опиташ отново.",
+    "vehicle": "Автомобил",
+    "mileageValue": "{{value}} км",
+    "yearValue": "{{year}} г."
   },
   "navigation": {
     "home": "Начало",
@@ -57,5 +63,56 @@
   "languages": {
     "bg": "Български",
     "en": "English"
+  },
+  "dashboard": {
+    "greeting": "Добре дошъл!",
+    "title": "Моят AutoLog",
+    "garage": "Моят гараж",
+    "loadingVehicles": "Зареждане на автомобилите...",
+    "addVehicle": "Добави автомобил",
+    "emptyGarage": "Твоят гараж е празен",
+    "noVehicles": "Все още няма добавен автомобил",
+    "myVehicle": "Моят автомобил",
+    "summary": "Обобщение",
+    "vehicles": "Автомобили",
+    "monthlyExpenses": "Разходи този месец",
+    "reminders": "Напомняния",
+    "loadingReminders": "Зареждане на напомнянията",
+    "noActiveReminders": "Няма активни напомняния",
+    "createReminder": "Създай напомняне за своя автомобил.",
+    "previousVehicle": "Предишен автомобил",
+    "nextVehicle": "Следващ автомобил"
+  },
+  "reminderStatus": {
+    "completed": "Изпълнено",
+    "active": "Активно",
+    "overdueDays_one": "Просрочено с {{count}} ден",
+    "overdueDays_other": "Просрочено с {{count}} дни",
+    "remainingDays_one": "Остава {{count}} ден",
+    "remainingDays_other": "Остават {{count}} дни",
+    "dueToday": "Крайният срок е днес",
+    "overdueKm": "Просрочено с {{distance}} км",
+    "remainingKm": "Остават {{distance}} км",
+    "mileageReached": "Достигнат е крайният километраж"
+  },
+  "activity": {
+    "title": "Последна активност",
+    "loading": "Зареждане на последните дейности.",
+    "emptyTitle": "Все още няма дейности",
+    "emptyDescription": "Последните обслужвания и разходи ще се показват тук.",
+    "service": "Обслужване",
+    "expense": "Разход",
+    "categories": {
+      "fuel": "Зареждане на гориво",
+      "repairs": "Ремонти и обслужване",
+      "consumables": "Консумативи",
+      "insurance": "Застраховки",
+      "fees": "Данъци и такси",
+      "vignette": "Винетка",
+      "inspection": "Технически преглед",
+      "parking": "Паркинг",
+      "car_wash": "Автомивка",
+      "other": "Друг разход"
+    }
   }
 }

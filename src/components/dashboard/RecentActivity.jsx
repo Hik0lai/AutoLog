@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 
 import {
   useNavigation,
@@ -22,61 +23,66 @@ import typography from '../../constants/typography';
 import { useAuth } from '../../context/AuthContext';
 import { getRecentActivities } from '../../services/activityService';
 
+import {
+  getAppLocale,
+  formatDate,
+} from '../../utils/reminderUtils';
+
 const expenseCategories = {
   fuel: {
-    label: 'Зареждане на гориво',
+    labelKey: 'activity.categories.fuel',
     icon: 'speedometer-outline',
     color: '#22C55E',
   },
   repairs: {
-    label: 'Ремонти и обслужване',
+    labelKey: 'activity.categories.repairs',
     icon: 'construct-outline',
     color: '#3B82F6',
   },
   consumables: {
-    label: 'Консумативи',
+    labelKey: 'activity.categories.consumables',
     icon: 'cube-outline',
     color: '#06B6D4',
   },
   insurance: {
-    label: 'Застраховки',
+    labelKey: 'activity.categories.insurance',
     icon: 'shield-checkmark-outline',
     color: '#A855F7',
   },
   fees: {
-    label: 'Данъци и такси',
+    labelKey: 'activity.categories.fees',
     icon: 'cash-outline',
     color: '#F59E0B',
   },
   vignette: {
-    label: 'Винетка',
+    labelKey: 'activity.categories.vignette',
     icon: 'ticket-outline',
     color: '#F59E0B',
   },
   inspection: {
-    label: 'Технически преглед',
+    labelKey: 'activity.categories.inspection',
     icon: 'clipboard-outline',
     color: '#06B6D4',
   },
   parking: {
-    label: 'Паркинг',
+    labelKey: 'activity.categories.parking',
     icon: 'car-outline',
     color: '#F59E0B',
   },
   car_wash: {
-    label: 'Автомивка',
+    labelKey: 'activity.categories.car_wash',
     icon: 'water-outline',
     color: '#38BDF8',
   },
   other: {
-    label: 'Друг разход',
+    labelKey: 'activity.categories.other',
     icon: 'wallet-outline',
     color: '#94A3B8',
   },
 };
 
 function formatMoney(value) {
-  return new Intl.NumberFormat('bg-BG', {
+  return new Intl.NumberFormat(getAppLocale(), {
     style: 'currency',
     currency: 'EUR',
     minimumFractionDigits: 2,
@@ -84,35 +90,36 @@ function formatMoney(value) {
   }).format(Number(value) || 0);
 }
 
-function formatDate(date) {
-  if (!date) return '';
-
-  const [year, month, day] = date.split('-');
-
-  return `${day}.${month}.${year}`;
-}
-
-function getActivityAppearance(activity) {
+function getActivityAppearance(activity, t) {
   if (activity.source === 'service') {
     return {
-      label: activity.title || 'Обслужване',
+      label: activity.title || t('activity.service'),
       icon: 'construct-outline',
       color: colors.primary,
     };
   }
 
-  return (
+  const category =
     expenseCategories[activity.category] ||
-    expenseCategories.other
-  );
+    expenseCategories.other;
+
+  return {
+    ...category,
+    label: t(category.labelKey),
+  };
 }
 
 function ActivityCard({ activity, onPress }) {
-  const appearance = getActivityAppearance(activity);
+  const { t } = useTranslation();
+
+  const appearance = getActivityAppearance(
+    activity,
+    t
+  );
 
   const vehicleName = activity.vehicle
     ? `${activity.vehicle.brand} ${activity.vehicle.model}`
-    : 'Автомобил';
+    : t('common.vehicle');
 
   return (
     <TouchableOpacity
@@ -160,8 +167,8 @@ function ActivityCard({ activity, onPress }) {
 
         <Text style={styles.sourceLabel}>
           {activity.source === 'service'
-            ? 'Обслужване'
-            : 'Разход'}
+            ? t('activity.service')
+            : t('activity.expense')}
         </Text>
       </View>
 
@@ -177,6 +184,7 @@ function ActivityCard({ activity, onPress }) {
 export default function RecentActivity() {
   const navigation = useNavigation();
   const { user } = useAuth();
+  const { t } = useTranslation();
 
   const [activities, setActivities] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -244,7 +252,7 @@ export default function RecentActivity() {
   return (
     <View style={styles.container}>
       <Text style={styles.sectionTitle}>
-        Последна активност
+        {t('activity.title')}
       </Text>
 
       {loading ? (
@@ -257,11 +265,11 @@ export default function RecentActivity() {
 
           <View style={styles.activityContent}>
             <Text style={styles.activityTitle}>
-              Зареждане...
+              {t('common.loading')}
             </Text>
 
             <Text style={styles.infoDescription}>
-              Зареждане на последните дейности.
+              {t('activity.loading')}
             </Text>
           </View>
         </View>
@@ -281,11 +289,11 @@ export default function RecentActivity() {
 
           <View style={styles.activityContent}>
             <Text style={styles.activityTitle}>
-              Неуспешно зареждане
+              {t('common.loadError')}
             </Text>
 
             <Text style={styles.infoDescription}>
-              Натисни, за да опиташ отново.
+              {t('common.tapToRetry')}
             </Text>
           </View>
 
@@ -307,12 +315,11 @@ export default function RecentActivity() {
 
           <View style={styles.activityContent}>
             <Text style={styles.activityTitle}>
-              Все още няма дейности
+              {t('activity.emptyTitle')}
             </Text>
 
             <Text style={styles.infoDescription}>
-              Последните обслужвания и разходи
-              ще се показват тук.
+              {t('activity.emptyDescription')}
             </Text>
           </View>
         </View>

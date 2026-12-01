@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 
 export const categoryIcons = {
   inspection: 'clipboard-outline',
@@ -23,6 +24,13 @@ export const statusPriority = {
   completed: 3,
 };
 
+export function getAppLocale() {
+  const language =
+    i18n.resolvedLanguage || i18n.language;
+
+  return language === 'en' ? 'en-GB' : 'bg-BG';
+}
+
 export function getRemainingDays(dueDate) {
   if (!dueDate) return null;
 
@@ -45,11 +53,14 @@ export function getRemainingDays(dueDate) {
   );
 }
 
-export function getReminderStatus(reminder) {
+export function getReminderStatus(
+  reminder,
+  t = i18n.t.bind(i18n)
+) {
   if (reminder.is_completed) {
     return {
       type: 'completed',
-      label: 'Изпълнено',
+      label: t('reminderStatus.completed'),
       color: statusColors.completed,
     };
   }
@@ -75,46 +86,56 @@ export function getReminderStatus(reminder) {
   if (remainingDays !== null) {
     if (remainingDays < 0) {
       overdueMessages.push(
-        `Просрочено с ${Math.abs(remainingDays)} дни`
+        t('reminderStatus.overdueDays', {
+          count: Math.abs(remainingDays),
+        })
       );
     } else if (remainingDays === 0) {
       upcomingMessages.push(
-        'Крайният срок е днес'
-      );
-    } else if (remainingDays <= notifyDays) {
-      upcomingMessages.push(
-        `Остават ${remainingDays} дни`
+        t('reminderStatus.dueToday')
       );
     } else {
-      normalMessages.push(
-        `Остават ${remainingDays} дни`
+      const message = t(
+        'reminderStatus.remainingDays',
+        { count: remainingDays }
       );
+
+      if (remainingDays <= notifyDays) {
+        upcomingMessages.push(message);
+      } else {
+        normalMessages.push(message);
+      }
     }
   }
 
   if (remainingKm !== null) {
     if (remainingKm < 0) {
       overdueMessages.push(
-        `Просрочено с ${Math.abs(
-          remainingKm
-        ).toLocaleString('bg-BG')} км`
+        t('reminderStatus.overdueKm', {
+          distance: Math.abs(
+            remainingKm
+          ).toLocaleString(getAppLocale()),
+        })
       );
     } else if (remainingKm === 0) {
       upcomingMessages.push(
-        'Достигнат е крайният километраж'
-      );
-    } else if (remainingKm <= notifyKm) {
-      upcomingMessages.push(
-        `Остават ${remainingKm.toLocaleString(
-          'bg-BG'
-        )} км`
+        t('reminderStatus.mileageReached')
       );
     } else {
-      normalMessages.push(
-        `Остават ${remainingKm.toLocaleString(
-          'bg-BG'
-        )} км`
+      const message = t(
+        'reminderStatus.remainingKm',
+        {
+          distance: remainingKm.toLocaleString(
+            getAppLocale()
+          ),
+        }
       );
+
+      if (remainingKm <= notifyKm) {
+        upcomingMessages.push(message);
+      } else {
+        normalMessages.push(message);
+      }
     }
   }
 
@@ -136,7 +157,9 @@ export function getReminderStatus(reminder) {
 
   return {
     type: 'normal',
-    label: normalMessages.join(' • ') || 'Активно',
+    label:
+      normalMessages.join(' • ') ||
+      t('reminderStatus.active'),
     color: statusColors.normal,
   };
 }
@@ -152,11 +175,27 @@ export function sortRemindersByPriority(reminders) {
 export function formatDate(date) {
   if (!date) return null;
 
-  const [year, month, day] = date.split('-');
+  const [year, month, day] = date
+    .split('-')
+    .map(Number);
 
-  return `${day}.${month}.${year}`;
+  return new Intl.DateTimeFormat(
+    getAppLocale(),
+    {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }
+  ).format(
+    new Date(Date.UTC(year, month - 1, day))
+  );
 }
 
 export function formatMileage(mileage) {
-  return `${Number(mileage).toLocaleString('bg-BG')} км`;
+  return i18n.t('common.mileageValue', {
+    value: Number(mileage).toLocaleString(
+      getAppLocale()
+    ),
+  });
 }

@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 
 import {
   useNavigation,
@@ -31,13 +32,15 @@ import { supabase } from '../services/supabase';
 import RecentActivity from '../components/dashboard/RecentActivity';
 
 import {
+  getAppLocale,
+  formatMileage,
   categoryIcons,
   getReminderStatus,
   sortRemindersByPriority,
 } from '../utils/reminderUtils';
 
 function formatMoney(value) {
-  return new Intl.NumberFormat('bg-BG', {
+  return new Intl.NumberFormat(getAppLocale(), {
     style: 'currency',
     currency: 'EUR',
     minimumFractionDigits: 2,
@@ -55,6 +58,7 @@ function getCurrentMonthKey() {
 
 export default function DashboardScreen() {
   const navigation = useNavigation();
+  const { t } = useTranslation();
   const { user } = useAuth();
 
   const { width } = useWindowDimensions();
@@ -292,11 +296,11 @@ export default function DashboardScreen() {
       <View style={styles.header}>
         <View>
           <Text style={styles.greeting}>
-            Добре дошъл!
+            {t('dashboard.greeting')}
           </Text>
 
           <Text style={styles.title}>
-            Моят AutoLog
+            {t('dashboard.title')}
           </Text>
         </View>
 
@@ -317,12 +321,12 @@ export default function DashboardScreen() {
       {/* Garage section */}
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>
-          Моят гараж
+          {t('dashboard.garage')}
         </Text>
 
         <TouchableOpacity onPress={openGarage}>
           <Text style={styles.seeAll}>
-            Виж всички
+            {t('common.seeAll')}
           </Text>
         </TouchableOpacity>
       </View>
@@ -336,7 +340,7 @@ export default function DashboardScreen() {
           />
 
           <Text style={styles.loadingText}>
-            Зареждане на автомобилите...
+            {t('dashboard.loadingVehicles')}
           </Text>
         </View>
       ) : vehicles.length === 0 ? (
@@ -360,7 +364,7 @@ export default function DashboardScreen() {
               />
 
               <Text style={styles.imageLabelText}>
-                Добави автомобил
+                {t('dashboard.addVehicle')}
               </Text>
             </View>
           </View>
@@ -368,11 +372,11 @@ export default function DashboardScreen() {
           <View style={styles.vehicleInfo}>
             <View>
               <Text style={styles.vehicleTitle}>
-                Твоят гараж е празен
+                {t('dashboard.emptyGarage')}
               </Text>
 
               <Text style={styles.vehicleSubtitle}>
-                Все още няма добавен автомобил
+                {t('dashboard.noVehicles')}
               </Text>
             </View>
 
@@ -448,7 +452,7 @@ export default function DashboardScreen() {
                     />
 
                     <Text style={styles.imageLabelText}>
-                      Моят автомобил
+                      {t('dashboard.myVehicle')}
                     </Text>
                   </View>
                 </View>
@@ -463,15 +467,12 @@ export default function DashboardScreen() {
                     </Text>
 
                     <Text style={styles.vehicleSubtitle}>
-                      {vehicle.year} г. ·{' '}
+                      {t('common.yearValue', { year: vehicle.year })} ·{' '}
                       {vehicle.registration_number}
                     </Text>
 
                     <Text style={styles.vehicleMileage}>
-                      {Number(
-                        vehicle.mileage
-                      ).toLocaleString('bg-BG')}{' '}
-                      км
+                      {formatMileage(vehicle.mileage)}
                     </Text>
                   </View>
 
@@ -553,7 +554,7 @@ export default function DashboardScreen() {
 
       {/* Statistics */}
       <Text style={styles.sectionTitle}>
-        Обобщение
+        {t('dashboard.summary')}
       </Text>
 
       <View style={styles.statsContainer}>
@@ -562,7 +563,7 @@ export default function DashboardScreen() {
           activeOpacity={0.8}
           onPress={openGarage}
           accessibilityRole="button"
-          accessibilityLabel="Моят гараж"
+          accessibilityLabel={t('dashboard.garage')}
         >
           <View style={styles.statCardHeader}>
             <View style={styles.statIcon}>
@@ -585,7 +586,7 @@ export default function DashboardScreen() {
           </Text>
 
           <Text style={styles.statLabel}>
-            Автомобили
+            {t('dashboard.vehicles')}
           </Text>
         </TouchableOpacity>
 
@@ -594,7 +595,7 @@ export default function DashboardScreen() {
           activeOpacity={0.8}
           onPress={openExpenses}
           accessibilityRole="button"
-          accessibilityLabel="Разходи този месец"
+          accessibilityLabel={t('dashboard.monthlyExpenses')}
         >
           <View style={styles.statCardHeader}>
             <View style={styles.statIcon}>
@@ -635,12 +636,12 @@ export default function DashboardScreen() {
           )}
 
           <Text style={styles.statLabel}>
-            Разходи този месец
+            {t('dashboard.monthlyExpenses')}
           </Text>
 
           {expensesError && (
             <Text style={styles.statError}>
-              Неуспешно зареждане
+              {t('common.loadError')}
             </Text>
           )}
         </TouchableOpacity>
@@ -649,12 +650,12 @@ export default function DashboardScreen() {
       {/* Reminders */}
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>
-          Напомняния
+          {t('dashboard.reminders')}
         </Text>
 
         <TouchableOpacity onPress={openReminders}>
           <Text style={styles.seeAll}>
-            Виж всички
+            {t('common.seeAll')}
           </Text>
         </TouchableOpacity>
       </View>
@@ -669,11 +670,11 @@ export default function DashboardScreen() {
 
           <View style={styles.infoText}>
             <Text style={styles.infoTitle}>
-              Зареждане...
+              {t('common.loading')}
             </Text>
 
             <Text style={styles.infoDescription}>
-              Зареждане на напомнянията
+              {t('dashboard.loadingReminders')}
             </Text>
           </View>
         </View>
@@ -693,11 +694,11 @@ export default function DashboardScreen() {
 
           <View style={styles.infoText}>
             <Text style={styles.infoTitle}>
-              Неуспешно зареждане
+              {t('common.loadError')}
             </Text>
 
             <Text style={styles.infoDescription}>
-              Натисни, за да опиташ отново.
+              {t('common.tapToRetry')}
             </Text>
           </View>
 
@@ -723,11 +724,11 @@ export default function DashboardScreen() {
 
           <View style={styles.infoText}>
             <Text style={styles.infoTitle}>
-              Няма активни напомняния
+              {t('dashboard.noActiveReminders')}
             </Text>
 
             <Text style={styles.infoDescription}>
-              Създай напомняне за своя автомобил.
+              {t('dashboard.createReminder')}
             </Text>
           </View>
 
@@ -760,7 +761,8 @@ function DashboardReminderCard({
   reminder,
   onPress,
 }) {
-  const status = getReminderStatus(reminder);
+  const { t } = useTranslation();
+  const status = getReminderStatus(reminder, t);
 
   const icon =
     categoryIcons[reminder.category] ||
@@ -768,7 +770,7 @@ function DashboardReminderCard({
 
   const vehicleName = reminder.vehicle
     ? `${reminder.vehicle.brand} ${reminder.vehicle.model}`
-    : 'Автомобил';
+    : t('common.vehicle');
 
   return (
     <TouchableOpacity
