@@ -1,0 +1,61 @@
+{
+  "common": {
+    "cancel": "Cancel",
+    "close": "Close",
+    "confirm": "Confirm",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "back": "Back",
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success",
+    "understood": "OK",
+    "retry": "Try again",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "navigation": {
+    "home": "Home",
+    "garage": "Garage",
+    "reminders": "Reminders",
+    "expenses": "Expenses",
+    "profile": "Profile"
+  },
+  "profile": {
+    "title": "Profile",
+    "subtitle": "MY AUTOLOG",
+    "description": "Manage your account and application settings.",
+    "account": "My account",
+    "noEmail": "No email available",
+    "emailConfirmed": "Verified email",
+    "emailNotConfirmed": "Unverified email",
+    "settings": "Settings",
+    "language": "Language",
+    "languageDescription": "Application language",
+    "selectLanguage": "Select language",
+    "languageChangeError": "Unable to change or save the application language.",
+    "appearance": "Appearance",
+    "themeDescription": "Color theme",
+    "darkTheme": "Dark",
+    "lightTheme": "Light",
+    "notifications": "Notifications",
+    "notificationsDescription": "Reminder settings",
+    "about": "About the application",
+    "version": "AutoLog version",
+    "github": "GitHub repository",
+    "githubDescription": "Application source code",
+    "githubError": "Unable to open the GitHub repository.",
+    "logout": "Sign out",
+    "logoutConfirm": "Are you sure you want to sign out?",
+    "logoutAction": "Sign out",
+    "logoutError": "Unable to sign out.",
+    "footer": "Your digital vehicle logbook",
+    "themeComingSoon": "Switching between light and dark themes will be available soon.",
+    "notificationsComingSoon": "Local notification and reminder settings will be available soon."
+  },
+  "languages": {
+    "bg": "Български",
+    "en": "English"
+  }
+}

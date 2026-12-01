@@ -1,0 +1,61 @@
+{
+  "common": {
+    "cancel": "Отказ",
+    "close": "Затвори",
+    "confirm": "Потвърди",
+    "save": "Запази",
+    "delete": "Изтрий",
+    "edit": "Редактирай",
+    "back": "Назад",
+    "loading": "Зареждане...",
+    "error": "Грешка",
+    "success": "Успех",
+    "understood": "Разбрах",
+    "retry": "Опитай отново",
+    "yes": "Да",
+    "no": "Не"
+  },
+  "navigation": {
+    "home": "Начало",
+    "garage": "Гараж",
+    "reminders": "Напомняния",
+    "expenses": "Разходи",
+    "profile": "Профил"
+  },
+  "profile": {
+    "title": "Профил",
+    "subtitle": "МОЯТ AUTOLOG",
+    "description": "Управлявай своя акаунт и настройките на приложението.",
+    "account": "Моят акаунт",
+    "noEmail": "Няма наличен имейл",
+    "emailConfirmed": "Потвърден имейл",
+    "emailNotConfirmed": "Непотвърден имейл",
+    "settings": "Настройки",
+    "language": "Език",
+    "languageDescription": "Език на приложението",
+    "selectLanguage": "Избери език",
+    "languageChangeError": "Неуспешна промяна или запазване на езика.",
+    "appearance": "Външен вид",
+    "themeDescription": "Цветова тема",
+    "darkTheme": "Тъмна",
+    "lightTheme": "Светла",
+    "notifications": "Известия",
+    "notificationsDescription": "Настройки на напомнянията",
+    "about": "За приложението",
+    "version": "Версия на AutoLog",
+    "github": "GitHub хранилище",
+    "githubDescription": "Изходен код на приложението",
+    "githubError": "GitHub хранилището не можа да бъде отворено.",
+    "logout": "Изход от профила",
+    "logoutConfirm": "Сигурен ли си, че искаш да излезеш?",
+    "logoutAction": "Изход",
+    "logoutError": "Неуспешно излизане от профила.",
+    "footer": "Твоят дигитален автомобилен дневник",
+    "themeComingSoon": "Превключването между светла и тъмна тема ще бъде достъпно скоро.",
+    "notificationsComingSoon": "Настройките за локални известия и напомняния ще бъдат достъпни скоро."
+  },
+  "languages": {
+    "bg": "Български",
+    "en": "English"
+  }
+}

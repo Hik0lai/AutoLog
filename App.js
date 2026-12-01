@@ -1,3 +1,11 @@
+import { useEffect, useState } from 'react';
+import {
+  View,
+  Text,
+  ActivityIndicator,
+  StyleSheet,
+  TouchableOpacity,
+} from 'react-native';
 
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -5,13 +13,118 @@ import { StatusBar } from 'expo-status-bar';
 import RootNavigator from './src/navigation/RootNavigator';
 import { AuthProvider } from './src/context/AuthContext';
 
+import { initializeI18n } from './src/i18n';
+
+import colors from './src/constants/colors';
+
 export default function App() {
+  const [isReady, setIsReady] = useState(false);
+  const [initializationError, setInitializationError] =
+    useState(false);
+  const [retryCount, setRetryCount] = useState(0);
+
+  useEffect(() => {
+    let isActive = true;
+
+    async function prepareApp() {
+      try {
+        setInitializationError(false);
+
+        await initializeI18n();
+
+        if (isActive) {
+          setIsReady(true);
+        }
+      } catch (error) {
+        console.error('App initialization error:', error);
+
+        if (isActive) {
+          setInitializationError(true);
+        }
+      }
+    }
+
+    prepareApp();
+
+    return () => {
+      isActive = false;
+    };
+  }, [retryCount]);
+
   return (
     <SafeAreaProvider>
       <StatusBar style="light" />
-      <AuthProvider>
-        <RootNavigator />
-      </AuthProvider>
+
+      {!isReady ? (
+        <View style={styles.loadingContainer}>
+          <Text style={styles.appTitle}>AutoLog</Text>
+
+          {initializationError ? (
+            <>
+              <Text style={styles.errorText}>
+                Неуспешно стартиране на приложението.
+              </Text>
+
+              <TouchableOpacity
+                style={styles.retryButton}
+                onPress={() =>
+                  setRetryCount((previous) => previous + 1)
+                }
+              >
+                <Text style={styles.retryButtonText}>
+                  Опитай отново
+                </Text>
+              </TouchableOpacity>
+            </>
+          ) : (
+            <ActivityIndicator
+              size="large"
+              color={colors.primary}
+            />
+          )}
+        </View>
+      ) : (
+        <AuthProvider>
+          <RootNavigator />
+        </AuthProvider>
+      )}
     </SafeAreaProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  loadingContainer: {
+    flex: 1,
+    backgroundColor: colors.background,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+    gap: 24,
+  },
+
+  appTitle: {
+    color: colors.primary,
+    fontSize: 36,
+    fontWeight: '700',
+    letterSpacing: 2,
+  },
+
+  errorText: {
+    color: colors.textSecondary,
+    fontSize: 15,
+    textAlign: 'center',
+  },
+
+  retryButton: {
+    backgroundColor: colors.primary,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 12,
+  },
+
+  retryButtonText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '600',
+  },
+});

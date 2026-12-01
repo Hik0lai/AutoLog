@@ -7,9 +7,12 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Linking,
+  Modal,
+  Pressable,
 } from 'react-native';
 
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 
 import colors from '../constants/colors';
 import spacing from '../constants/spacing';
@@ -18,8 +21,26 @@ import typography from '../constants/typography';
 import { useAuth } from '../context/AuthContext';
 import CustomAlert from '../components/common/CustomAlert';
 
+import {
+  changeAppLanguage,
+  getCurrentLanguage,
+} from '../i18n';
+
 const APP_VERSION = '1.0.0';
 const GITHUB_URL = 'https://github.com/Hik0lai/AutoLog';
+
+const LANGUAGES = [
+  {
+    code: 'bg',
+    flag: '🇧🇬',
+    name: 'Български',
+  },
+  {
+    code: 'en',
+    flag: '🇬🇧',
+    name: 'English',
+  },
+];
 
 function SettingsRow({
   icon,
@@ -90,15 +111,24 @@ function SettingsRow({
 
 export default function ProfileScreen() {
   const { user, signOut } = useAuth();
+  const { t } = useTranslation();
 
   const [loading, setLoading] = useState(false);
+
+  const [languageModalVisible, setLanguageModalVisible] =
+    useState(false);
+
+  const [languageLoading, setLanguageLoading] =
+    useState(false);
+
+  const currentLanguage = getCurrentLanguage();
 
   const [alert, setAlert] = useState({
     visible: false,
     title: '',
     message: '',
     type: 'info',
-    confirmText: 'Разбрах',
+    confirmText: '',
     cancelText: undefined,
     onConfirm: null,
   });
@@ -118,7 +148,7 @@ export default function ProfileScreen() {
     title,
     message,
     type = 'info',
-    confirmText = 'Разбрах',
+    confirmText = t('common.understood'),
     cancelText,
     onConfirm,
   }) => {
@@ -135,11 +165,11 @@ export default function ProfileScreen() {
 
   const handleLogout = () => {
     showAlert({
-      title: 'Изход от профила',
-      message: 'Сигурен ли си, че искаш да излезеш?',
+      title: t('profile.logout'),
+      message: t('profile.logoutConfirm'),
       type: 'warning',
-      confirmText: 'Изход',
-      cancelText: 'Отказ',
+      confirmText: t('profile.logoutAction'),
+      cancelText: t('common.cancel'),
       onConfirm: performLogout,
     });
   };
@@ -153,18 +183,20 @@ export default function ProfileScreen() {
       const { error } = await signOut();
 
       if (error) {
+        console.error('Logout error:', error);
+
         showAlert({
-          title: 'Грешка',
-          message: error.message,
+          title: t('common.error'),
+          message: t('profile.logoutError'),
           type: 'error',
         });
       }
     } catch (error) {
+      console.error('Logout error:', error);
+
       showAlert({
-        title: 'Грешка',
-        message:
-          error.message ||
-          'Неуспешно излизане от профила.',
+        title: t('common.error'),
+        message: t('profile.logoutError'),
         type: 'error',
       });
     } finally {
@@ -173,28 +205,58 @@ export default function ProfileScreen() {
   };
 
   const handleLanguageSettings = () => {
-    showAlert({
-      title: 'Език',
-      message:
-        'Изборът между български и английски език ще бъде достъпен скоро.',
-      type: 'info',
-    });
+    setLanguageModalVisible(true);
+  };
+
+  const closeLanguageModal = () => {
+    if (!languageLoading) {
+      setLanguageModalVisible(false);
+    }
+  };
+
+  const handleLanguageChange = async (language) => {
+    if (languageLoading) {
+      return;
+    }
+
+    if (language === currentLanguage) {
+      setLanguageModalVisible(false);
+      return;
+    }
+
+    try {
+      setLanguageLoading(true);
+
+      await changeAppLanguage(language);
+
+      setLanguageModalVisible(false);
+    } catch (error) {
+      console.error('Change language error:', error);
+
+      setLanguageModalVisible(false);
+
+      showAlert({
+        title: t('common.error'),
+        message: t('profile.languageChangeError'),
+        type: 'error',
+      });
+    } finally {
+      setLanguageLoading(false);
+    }
   };
 
   const handleThemeSettings = () => {
     showAlert({
-      title: 'Външен вид',
-      message:
-        'Превключването между светла и тъмна тема ще бъде достъпно скоро.',
+      title: t('profile.appearance'),
+      message: t('profile.themeComingSoon'),
       type: 'info',
     });
   };
 
   const handleNotificationSettings = () => {
     showAlert({
-      title: 'Известия',
-      message:
-        'Настройките за локални известия и напомняния ще бъдат достъпни скоро.',
+      title: t('profile.notifications'),
+      message: t('profile.notificationsComingSoon'),
       type: 'info',
     });
   };
@@ -206,9 +268,8 @@ export default function ProfileScreen() {
       console.error('Open GitHub error:', error);
 
       showAlert({
-        title: 'Грешка',
-        message:
-          'GitHub хранилището не можа да бъде отворено.',
+        title: t('common.error'),
+        message: t('profile.githubError'),
         type: 'error',
       });
     }
@@ -224,16 +285,15 @@ export default function ProfileScreen() {
         {/* Header */}
         <View style={styles.header}>
           <Text style={styles.subtitle}>
-            МОЯТ AUTOLOG
+            {t('profile.subtitle')}
           </Text>
 
           <Text style={styles.title}>
-            Профил
+            {t('profile.title')}
           </Text>
 
           <Text style={styles.description}>
-            Управлявай своя акаунт и настройките
-            на приложението.
+            {t('profile.description')}
           </Text>
         </View>
 
@@ -248,14 +308,14 @@ export default function ProfileScreen() {
           </View>
 
           <Text style={styles.profileTitle}>
-            Моят акаунт
+            {t('profile.account')}
           </Text>
 
           <Text
             style={styles.email}
             selectable
           >
-            {user?.email || 'Няма наличен имейл'}
+            {user?.email || t('profile.noEmail')}
           </Text>
 
           <View
@@ -293,38 +353,38 @@ export default function ProfileScreen() {
               ]}
             >
               {isEmailConfirmed
-                ? 'Потвърден имейл'
-                : 'Непотвърден имейл'}
+                ? t('profile.emailConfirmed')
+                : t('profile.emailNotConfirmed')}
             </Text>
           </View>
         </View>
 
         {/* Application settings */}
         <Text style={styles.sectionTitle}>
-          Настройки
+          {t('profile.settings')}
         </Text>
 
         <View style={styles.settingsCard}>
           <SettingsRow
             icon="language-outline"
-            title="Език"
-            description="Език на приложението"
-            value="Български"
+            title={t('profile.language')}
+            description={t('profile.languageDescription')}
+            value={t(`languages.${currentLanguage}`)}
             onPress={handleLanguageSettings}
           />
 
           <SettingsRow
             icon="moon-outline"
-            title="Външен вид"
-            description="Цветова тема"
-            value="Тъмна"
+            title={t('profile.appearance')}
+            description={t('profile.themeDescription')}
+            value={t('profile.darkTheme')}
             onPress={handleThemeSettings}
           />
 
           <SettingsRow
             icon="notifications-outline"
-            title="Известия"
-            description="Настройки на напомнянията"
+            title={t('profile.notifications')}
+            description={t('profile.notificationsDescription')}
             onPress={handleNotificationSettings}
             isLast
           />
@@ -332,20 +392,20 @@ export default function ProfileScreen() {
 
         {/* About application */}
         <Text style={styles.sectionTitle}>
-          За приложението
+          {t('profile.about')}
         </Text>
 
         <View style={styles.settingsCard}>
           <SettingsRow
             icon="information-circle-outline"
-            title="Версия на AutoLog"
+            title={t('profile.version')}
             value={APP_VERSION}
           />
 
           <SettingsRow
             icon="logo-github"
-            title="GitHub хранилище"
-            description="Изходен код на приложението"
+            title={t('profile.github')}
+            description={t('profile.githubDescription')}
             onPress={handleOpenGitHub}
             external
             isLast
@@ -362,7 +422,7 @@ export default function ProfileScreen() {
           disabled={loading}
           activeOpacity={0.8}
           accessibilityRole="button"
-          accessibilityLabel="Изход от профила"
+          accessibilityLabel={t('profile.logout')}
         >
           {loading ? (
             <ActivityIndicator
@@ -377,7 +437,7 @@ export default function ProfileScreen() {
               />
 
               <Text style={styles.logoutText}>
-                Изход от профила
+                {t('profile.logout')}
               </Text>
             </>
           )}
@@ -390,7 +450,7 @@ export default function ProfileScreen() {
           </Text>
 
           <Text style={styles.footerDescription}>
-            Твоят дигитален автомобилен дневник
+            {t('profile.footer')}
           </Text>
 
           <Text style={styles.footerCopyright}>
@@ -398,6 +458,121 @@ export default function ProfileScreen() {
           </Text>
         </View>
       </ScrollView>
+
+      {/* Language selection modal */}
+      <Modal
+        visible={languageModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={closeLanguageModal}
+        statusBarTranslucent
+      >
+        <View style={styles.modalOverlay}>
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={closeLanguageModal}
+            disabled={languageLoading}
+            accessible={false}
+          />
+
+          <View style={styles.modalCard}>
+            <View style={styles.modalIcon}>
+              <Ionicons
+                name="language-outline"
+                size={30}
+                color={colors.primary}
+              />
+            </View>
+
+            <Text style={styles.modalTitle}>
+              {t('profile.selectLanguage')}
+            </Text>
+
+            <View style={styles.languageOptions}>
+              {LANGUAGES.map((language) => {
+                const isSelected =
+                  currentLanguage === language.code;
+
+                return (
+                  <TouchableOpacity
+                    key={language.code}
+                    style={[
+                      styles.languageOption,
+                      isSelected &&
+                        styles.languageOptionSelected,
+                      languageLoading &&
+                        styles.disabledButton,
+                    ]}
+                    activeOpacity={0.8}
+                    disabled={languageLoading}
+                    onPress={() =>
+                      handleLanguageChange(language.code)
+                    }
+                    accessibilityRole="radio"
+                    accessibilityLabel={language.name}
+                    accessibilityState={{
+                      checked: isSelected,
+                      disabled: languageLoading,
+                    }}
+                  >
+                    <Text style={styles.languageFlag}>
+                      {language.flag}
+                    </Text>
+
+                    <Text
+                      style={[
+                        styles.languageName,
+                        isSelected &&
+                          styles.languageNameSelected,
+                      ]}
+                    >
+                      {language.name}
+                    </Text>
+
+                    <Ionicons
+                      name={
+                        isSelected
+                          ? 'checkmark-circle'
+                          : 'ellipse-outline'
+                      }
+                      size={25}
+                      color={
+                        isSelected
+                          ? colors.primary
+                          : colors.textSecondary
+                      }
+                    />
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
+            {languageLoading && (
+              <ActivityIndicator
+                size="small"
+                color={colors.primary}
+                style={styles.languageLoader}
+              />
+            )}
+
+            <TouchableOpacity
+              style={[
+                styles.modalCloseButton,
+                languageLoading &&
+                  styles.disabledButton,
+              ]}
+              onPress={closeLanguageModal}
+              disabled={languageLoading}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+            >
+              <Text style={styles.modalCloseText}>
+                {t('common.close')}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
 
       <CustomAlert
         visible={alert.visible}
@@ -615,5 +790,98 @@ const styles = StyleSheet.create({
     fontSize: 11,
     marginTop: spacing.sm,
     opacity: 0.7,
+  },
+
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: spacing.lg,
+  },
+
+  modalCard: {
+    width: '100%',
+    maxWidth: 420,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 24,
+    padding: spacing.xl,
+  },
+
+  modalIcon: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: `${colors.primary}18`,
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
+    marginBottom: spacing.md,
+  },
+
+  modalTitle: {
+    color: colors.text,
+    fontSize: 22,
+    fontWeight: '700',
+    textAlign: 'center',
+    marginBottom: spacing.xl,
+  },
+
+  languageOptions: {
+    gap: spacing.md,
+  },
+
+  languageOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 66,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceElevated,
+    gap: spacing.md,
+  },
+
+  languageOptionSelected: {
+    borderColor: colors.primary,
+    backgroundColor: `${colors.primary}12`,
+  },
+
+  languageFlag: {
+    fontSize: 28,
+  },
+
+  languageName: {
+    flex: 1,
+    color: colors.text,
+    fontSize: typography.sizes.md,
+    fontWeight: '600',
+  },
+
+  languageNameSelected: {
+    color: colors.primary,
+  },
+
+  languageLoader: {
+    marginTop: spacing.lg,
+  },
+
+  modalCloseButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surfaceElevated,
+    borderRadius: 12,
+    minHeight: 48,
+    marginTop: spacing.xl,
+  },
+
+  modalCloseText: {
+    color: colors.textSecondary,
+    fontSize: typography.sizes.md,
+    fontWeight: '600',
   },
 });

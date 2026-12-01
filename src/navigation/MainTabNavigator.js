@@ -1,7 +1,7 @@
-
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 
 import DashboardScreen from '../screens/DashboardScreen';
 import GarageStackNavigator from './GarageStackNavigator';
@@ -15,6 +15,7 @@ const Tab = createBottomTabNavigator();
 
 export default function MainTabNavigator() {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
 
   return (
     <Tab.Navigator
@@ -78,26 +79,41 @@ export default function MainTabNavigator() {
       <Tab.Screen
         name="Начало"
         component={DashboardScreen}
+        options={{
+          tabBarLabel: t('navigation.home'),
+        }}
       />
 
       <Tab.Screen
         name="Гараж"
         component={GarageStackNavigator}
+        options={{
+          tabBarLabel: t('navigation.garage'),
+        }}
       />
 
       <Tab.Screen
         name="Напомняния"
         component={RemindersStackNavigator}
+        options={{
+          tabBarLabel: t('navigation.reminders'),
+        }}
       />
 
       <Tab.Screen
         name="Разходи"
         component={ExpensesStackNavigator}
+        options={{
+          tabBarLabel: t('navigation.expenses'),
+        }}
       />
 
       <Tab.Screen
         name="Профил"
         component={ProfileScreen}
+        options={{
+          tabBarLabel: t('navigation.profile'),
+        }}
       />
     </Tab.Navigator>
   );
