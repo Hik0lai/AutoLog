@@ -1,4 +1,3 @@
-
 import { useCallback, useRef, useState } from 'react';
 
 import {
@@ -13,6 +12,7 @@ import {
 } from 'react-native';
 
 import { Ionicons } from '@expo/vector-icons';
+
 import {
   useNavigation,
   useFocusEffect,
@@ -25,7 +25,14 @@ import typography from '../constants/typography';
 import { useAuth } from '../context/AuthContext';
 import { getVehicles } from '../services/vehicleService';
 import { getCombinedExpenses } from '../services/expenseService';
+import { getReminders } from '../services/reminderService';
 import { supabase } from '../services/supabase';
+
+import {
+  categoryIcons,
+  getReminderStatus,
+  sortRemindersByPriority,
+} from '../utils/reminderUtils';
 
 function formatMoney(value) {
   return new Intl.NumberFormat('bg-BG', {
@@ -56,14 +63,13 @@ export default function DashboardScreen() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
 
-  const [monthlyExpenses, setMonthlyExpenses] =
-    useState(0);
+  const [monthlyExpenses, setMonthlyExpenses] = useState(0);
+  const [expensesLoading, setExpensesLoading] = useState(true);
+  const [expensesError, setExpensesError] = useState(false);
 
-  const [expensesLoading, setExpensesLoading] =
-    useState(true);
-
-  const [expensesError, setExpensesError] =
-    useState(false);
+  const [reminders, setReminders] = useState([]);
+  const [remindersLoading, setRemindersLoading] = useState(true);
+  const [remindersError, setRemindersError] = useState(false);
 
   const cardWidth = width - spacing.lg * 2;
 
@@ -80,7 +86,6 @@ export default function DashboardScreen() {
 
       const data = await getVehicles(user.id);
 
-      // Генериране на временни URL адреси за снимките
       const vehiclesWithImages = await Promise.all(
         (data || []).map(async (vehicle) => {
           if (!vehicle.image_url) {
@@ -146,9 +151,7 @@ export default function DashboardScreen() {
       setExpensesLoading(true);
       setExpensesError(false);
 
-      const expenses = await getCombinedExpenses(
-        user.id
-      );
+      const expenses = await getCombinedExpenses(user.id);
 
       const currentMonth = getCurrentMonthKey();
 
@@ -177,12 +180,52 @@ export default function DashboardScreen() {
     }
   }, [user?.id]);
 
+  // Зареждане на активните напомняния
+  const loadReminders = useCallback(async () => {
+    if (!user?.id) {
+      setReminders([]);
+      setRemindersError(false);
+      setRemindersLoading(false);
+      return;
+    }
+
+    try {
+      setRemindersLoading(true);
+      setRemindersError(false);
+
+      const data = await getReminders(user.id);
+
+      const activeReminders = (data || []).filter(
+        (reminder) => !reminder.is_completed
+      );
+
+      const sortedReminders =
+        sortRemindersByPriority(activeReminders);
+
+      setReminders(sortedReminders.slice(0, 3));
+    } catch (error) {
+      console.error(
+        'Dashboard reminders error:',
+        error
+      );
+
+      setRemindersError(true);
+    } finally {
+      setRemindersLoading(false);
+    }
+  }, [user?.id]);
+
   // Обновяване при всяко отваряне на началния екран
   useFocusEffect(
     useCallback(() => {
       loadVehicles();
       loadMonthlyExpenses();
-    }, [loadVehicles, loadMonthlyExpenses])
+      loadReminders();
+    }, [
+      loadVehicles,
+      loadMonthlyExpenses,
+      loadReminders,
+    ])
   );
 
   // Преминаване към конкретен автомобил
@@ -218,6 +261,22 @@ export default function DashboardScreen() {
   const openExpenses = () => {
     navigation.navigate('Разходи', {
       screen: 'ExpensesList',
+    });
+  };
+
+  const openReminders = () => {
+    navigation.navigate('Напомняния', {
+      screen: 'RemindersList',
+    });
+  };
+
+  const openReminder = (reminder) => {
+    navigation.navigate('Напомняния', {
+      screen: 'ReminderDetails',
+      params: {
+        reminderId: reminder.id,
+      },
+      initial: false,
     });
   };
 
@@ -279,7 +338,6 @@ export default function DashboardScreen() {
           </Text>
         </View>
       ) : vehicles.length === 0 ? (
-        /* Empty garage */
         <TouchableOpacity
           style={styles.vehicleCard}
           activeOpacity={0.85}
@@ -394,9 +452,7 @@ export default function DashboardScreen() {
                 </View>
 
                 <View style={styles.vehicleInfo}>
-                  <View
-                    style={styles.vehicleTextContainer}
-                  >
+                  <View style={styles.vehicleTextContainer}>
                     <Text
                       style={styles.vehicleTitle}
                       numberOfLines={1}
@@ -468,8 +524,7 @@ export default function DashboardScreen() {
               <TouchableOpacity
                 style={[
                   styles.arrowButton,
-                  currentIndex ===
-                    vehicles.length - 1 &&
+                  currentIndex === vehicles.length - 1 &&
                     styles.arrowDisabled,
                 ]}
                 disabled={
@@ -595,37 +650,102 @@ export default function DashboardScreen() {
           Напомняния
         </Text>
 
-        <TouchableOpacity
-          onPress={() =>
-            navigation.navigate('Напомняния')
-          }
-        >
+        <TouchableOpacity onPress={openReminders}>
           <Text style={styles.seeAll}>
             Виж всички
           </Text>
         </TouchableOpacity>
       </View>
 
-      <View style={styles.infoCard}>
-        <View style={styles.infoIcon}>
-          <Ionicons
-            name="notifications-outline"
-            size={23}
-            color={colors.warning}
+      {remindersLoading ? (
+        <View style={styles.infoCard}>
+          <ActivityIndicator
+            size="small"
+            color={colors.primary}
+            style={styles.reminderLoader}
           />
-        </View>
 
-        <View style={styles.infoText}>
-          <Text style={styles.infoTitle}>
-            Няма предстоящи напомняния
-          </Text>
+          <View style={styles.infoText}>
+            <Text style={styles.infoTitle}>
+              Зареждане...
+            </Text>
 
-          <Text style={styles.infoDescription}>
-            Добави автомобил и създай първото си
-            напомняне.
-          </Text>
+            <Text style={styles.infoDescription}>
+              Зареждане на напомнянията
+            </Text>
+          </View>
         </View>
-      </View>
+      ) : remindersError ? (
+        <TouchableOpacity
+          style={styles.infoCard}
+          activeOpacity={0.85}
+          onPress={loadReminders}
+        >
+          <View style={styles.infoIcon}>
+            <Ionicons
+              name="alert-circle-outline"
+              size={23}
+              color={colors.danger}
+            />
+          </View>
+
+          <View style={styles.infoText}>
+            <Text style={styles.infoTitle}>
+              Неуспешно зареждане
+            </Text>
+
+            <Text style={styles.infoDescription}>
+              Натисни, за да опиташ отново.
+            </Text>
+          </View>
+
+          <Ionicons
+            name="refresh-outline"
+            size={21}
+            color={colors.primary}
+          />
+        </TouchableOpacity>
+      ) : reminders.length === 0 ? (
+        <TouchableOpacity
+          style={styles.infoCard}
+          activeOpacity={0.85}
+          onPress={openReminders}
+        >
+          <View style={styles.infoIcon}>
+            <Ionicons
+              name="notifications-outline"
+              size={23}
+              color={colors.warning}
+            />
+          </View>
+
+          <View style={styles.infoText}>
+            <Text style={styles.infoTitle}>
+              Няма активни напомняния
+            </Text>
+
+            <Text style={styles.infoDescription}>
+              Създай напомняне за своя автомобил.
+            </Text>
+          </View>
+
+          <Ionicons
+            name="chevron-forward"
+            size={21}
+            color={colors.textSecondary}
+          />
+        </TouchableOpacity>
+      ) : (
+        <View style={styles.remindersContainer}>
+          {reminders.map((reminder) => (
+            <DashboardReminderCard
+              key={reminder.id}
+              reminder={reminder}
+              onPress={() => openReminder(reminder)}
+            />
+          ))}
+        </View>
+      )}
 
       {/* Recent activity */}
       <Text style={styles.sectionTitle}>
@@ -652,6 +772,82 @@ export default function DashboardScreen() {
         </View>
       </View>
     </ScrollView>
+  );
+}
+
+// Компактна карта на напомняне за началния екран
+function DashboardReminderCard({
+  reminder,
+  onPress,
+}) {
+  const status = getReminderStatus(reminder);
+
+  const icon =
+    categoryIcons[reminder.category] ||
+    'notifications-outline';
+
+  const vehicleName = reminder.vehicle
+    ? `${reminder.vehicle.brand} ${reminder.vehicle.model}`
+    : 'Автомобил';
+
+  return (
+    <TouchableOpacity
+      style={styles.reminderCard}
+      activeOpacity={0.85}
+      onPress={onPress}
+      accessibilityRole="button"
+    >
+      <View style={styles.infoIcon}>
+        <Ionicons
+          name={icon}
+          size={24}
+          color={status.color}
+        />
+      </View>
+
+      <View style={styles.reminderContent}>
+        <Text
+          style={styles.reminderTitle}
+          numberOfLines={2}
+        >
+          {reminder.title}
+        </Text>
+
+        <Text
+          style={styles.reminderVehicle}
+          numberOfLines={1}
+        >
+          {vehicleName}
+          {reminder.vehicle?.registration_number
+            ? ` · ${reminder.vehicle.registration_number}`
+            : ''}
+        </Text>
+
+        <View style={styles.reminderStatusContainer}>
+          <View
+            style={[
+              styles.reminderStatusDot,
+              { backgroundColor: status.color },
+            ]}
+          />
+
+          <Text
+            style={[
+              styles.reminderStatus,
+              { color: status.color },
+            ]}
+          >
+            {status.label}
+          </Text>
+        </View>
+      </View>
+
+      <Ionicons
+        name="chevron-forward"
+        size={21}
+        color={colors.textSecondary}
+      />
+    </TouchableOpacity>
   );
 }
 
@@ -942,5 +1138,62 @@ const styles = StyleSheet.create({
     fontSize: typography.sizes.sm,
     marginTop: spacing.xs,
     lineHeight: 20,
+  },
+
+  // Reminder styles
+  remindersContainer: {
+    gap: spacing.sm,
+    marginBottom: spacing.xl,
+  },
+
+  reminderCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.md,
+  },
+
+  reminderContent: {
+    flex: 1,
+    marginRight: spacing.sm,
+  },
+
+  reminderTitle: {
+    color: colors.text,
+    fontSize: typography.sizes.md,
+    fontWeight: typography.weights.semibold,
+  },
+
+  reminderVehicle: {
+    color: colors.textSecondary,
+    fontSize: typography.sizes.sm,
+    marginTop: spacing.xs,
+  },
+
+  reminderStatusContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    marginTop: spacing.sm,
+  },
+
+  reminderStatusDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+  },
+
+  reminderStatus: {
+    flex: 1,
+    fontSize: typography.sizes.sm,
+    fontWeight: '600',
+  },
+
+  reminderLoader: {
+    width: 44,
+    marginRight: spacing.md,
   },
 });
