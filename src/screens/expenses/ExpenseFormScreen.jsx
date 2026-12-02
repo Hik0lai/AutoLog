@@ -779,6 +779,8 @@ export default function ExpenseFormScreen({
                         value={expenseDate}
                         mode="date"
                         display="default"
+                        positiveButton={{ label: t('common.confirm') }}
+                        negativeButton={{ label: t('common.cancel') }}
                         maximumDate={new Date()}
                         onChange={handleDateChange}
                       />

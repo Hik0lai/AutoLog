@@ -171,10 +171,7 @@ export default function VehicleDetailsScreen({ route, navigation }) {
 
       setDeleteAlertVisible(false);
 
-      setDeleteError(
-        error.message ||
-          t('vehicleDetails.deleteErrorMessage')
-      );
+      setDeleteError(t('vehicleDetails.deleteErrorMessage'));
     } finally {
       setDeleting(false);
     }

@@ -7,6 +7,7 @@ import {
 } from 'react-native';
 
 import { NavigationContainer } from '@react-navigation/native';
+import { useTranslation } from 'react-i18next';
 
 import MainTabNavigator from './MainTabNavigator';
 import AuthStackNavigator from './AuthStackNavigator';
@@ -14,6 +15,7 @@ import { useAuth } from '../context/AuthContext';
 import colors from '../constants/colors';
 
 export default function RootNavigator() {
+  const { t } = useTranslation();
   const { user, loading } = useAuth();
 
   if (loading) {
@@ -24,7 +26,7 @@ export default function RootNavigator() {
           color={colors.accent}
         />
         <Text style={styles.loadingText}>
-          Зареждане на AutoLog...
+          {t('startup.loading')}
         </Text>
       </View>
     );

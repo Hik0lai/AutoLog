@@ -514,5 +514,54 @@
         "deleteSuccess":  "Успешно изтриване",
         "deleteSuccessMessage":  "Разходът беше изтрит успешно.",
         "deleteErrorMessage":  "Разходът не можа да бъде изтрит."
+    },
+    "auth":  {
+        "email":  "Имейл",
+        "password":  "Парола",
+        "missingInfo":  "Липсва информация",
+        "login":  {
+            "subtitle":  "Всичко за автомобила ти на едно място.",
+            "description":  "Влез в своя акаунт, за да продължиш.",
+            "passwordPlaceholder":  "Въведи парола",
+            "submit":  "Вход",
+            "loading":  "Влизане...",
+            "noAccount":  "Нямаш акаунт?",
+            "registerLink":  "Регистрирай се",
+            "requiredFields":  "Попълни имейл и парола.",
+            "errorTitle":  "Грешка при вход",
+            "errorMessage":  "Неуспешен вход. Опитай отново.",
+            "invalidCredentials":  "Имейлът или паролата са неправилни.",
+            "emailNotConfirmed":  "Потвърди имейл адреса си, преди да влезеш."
+        },
+        "register":  {
+            "subtitle":  "Създай своя акаунт и следи всичко за автомобила си.",
+            "title":  "Регистрация",
+            "description":  "Попълни данните, за да създадеш акаунт.",
+            "fullName":  "Име и фамилия",
+            "fullNamePlaceholder":  "Твоето име",
+            "passwordPlaceholder":  "Поне 8 символа",
+            "confirmPassword":  "Повтори паролата",
+            "confirmPasswordPlaceholder":  "Въведи паролата отново",
+            "submit":  "Създай акаунт",
+            "loading":  "Създаване на акаунт...",
+            "hasAccount":  "Вече имаш акаунт?",
+            "loginLink":  "Влез тук",
+            "requiredFields":  "Попълни всички полета.",
+            "invalidEmailTitle":  "Невалиден имейл",
+            "invalidEmail":  "Провери въведения имейл адрес.",
+            "weakPasswordTitle":  "Слаба парола",
+            "weakPassword":  "Паролата трябва да съдържа поне 8 символа, една главна латинска буква и една цифра.",
+            "passwordMismatch":  "Паролите не съвпадат.",
+            "errorTitle":  "Грешка при регистрация",
+            "errorMessage":  "Акаунтът не можа да бъде създаден. Опитай отново.",
+            "successTitle":  "Успешна регистрация",
+            "successMessage":  "Акаунтът ти е създаден успешно.",
+            "confirmEmailTitle":  "Почти готово!",
+            "confirmEmailMessage":  "Изпратихме ти имейл за потвърждение. Отвори го и потвърди регистрацията си."
+        }
+    },
+    "startup":  {
+        "error":  "Неуспешно стартиране на приложението.",
+        "loading":  "Зареждане на AutoLog..."
     }
 }

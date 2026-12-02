@@ -13,7 +13,7 @@ import { StatusBar } from 'expo-status-bar';
 import RootNavigator from './src/navigation/RootNavigator';
 import { AuthProvider } from './src/context/AuthContext';
 
-import { initializeI18n } from './src/i18n';
+import { getStartupMessages, initializeI18n } from './src/i18n';
 
 import colors from './src/constants/colors';
 
@@ -51,6 +51,8 @@ export default function App() {
     };
   }, [retryCount]);
 
+  const startupMessages = initializationError ? getStartupMessages() : null;
+
   return (
     <SafeAreaProvider>
       <StatusBar style="light" />
@@ -62,7 +64,7 @@ export default function App() {
           {initializationError ? (
             <>
               <Text style={styles.errorText}>
-                Неуспешно стартиране на приложението.
+                {startupMessages.error}
               </Text>
 
               <TouchableOpacity
@@ -72,7 +74,7 @@ export default function App() {
                 }
               >
                 <Text style={styles.retryButtonText}>
-                  Опитай отново
+                  {startupMessages.retry}
                 </Text>
               </TouchableOpacity>
             </>

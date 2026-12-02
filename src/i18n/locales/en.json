@@ -514,5 +514,54 @@
         "deleteSuccess":  "Expense deleted",
         "deleteSuccessMessage":  "The expense was deleted successfully.",
         "deleteErrorMessage":  "The expense could not be deleted."
+    },
+    "auth":  {
+        "email":  "Email",
+        "password":  "Password",
+        "missingInfo":  "Missing information",
+        "login":  {
+            "subtitle":  "Everything about your vehicle in one place.",
+            "description":  "Sign in to your account to continue.",
+            "passwordPlaceholder":  "Enter your password",
+            "submit":  "Sign in",
+            "loading":  "Signing in...",
+            "noAccount":  "Don’t have an account?",
+            "registerLink":  "Sign up",
+            "requiredFields":  "Enter your email and password.",
+            "errorTitle":  "Sign-in failed",
+            "errorMessage":  "Could not sign in. Try again.",
+            "invalidCredentials":  "The email or password is incorrect.",
+            "emailNotConfirmed":  "Confirm your email address before signing in."
+        },
+        "register":  {
+            "subtitle":  "Create an account to keep track of your vehicle.",
+            "title":  "Sign up",
+            "description":  "Enter your details to create an account.",
+            "fullName":  "Full name",
+            "fullNamePlaceholder":  "Your name",
+            "passwordPlaceholder":  "At least 8 characters",
+            "confirmPassword":  "Confirm password",
+            "confirmPasswordPlaceholder":  "Enter your password again",
+            "submit":  "Create account",
+            "loading":  "Creating account...",
+            "hasAccount":  "Already have an account?",
+            "loginLink":  "Sign in",
+            "requiredFields":  "Complete all fields.",
+            "invalidEmailTitle":  "Invalid email",
+            "invalidEmail":  "Check the email address you entered.",
+            "weakPasswordTitle":  "Weak password",
+            "weakPassword":  "Use at least 8 characters, including an uppercase English letter and a digit.",
+            "passwordMismatch":  "The passwords do not match.",
+            "errorTitle":  "Sign-up failed",
+            "errorMessage":  "Could not create your account. Try again.",
+            "successTitle":  "Account created",
+            "successMessage":  "Your account was created successfully.",
+            "confirmEmailTitle":  "Almost there!",
+            "confirmEmailMessage":  "We sent you a confirmation email. Open it to confirm your registration."
+        }
+    },
+    "startup":  {
+        "error":  "The app could not start.",
+        "loading":  "Loading AutoLog..."
     }
 }

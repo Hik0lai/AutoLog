@@ -51,7 +51,8 @@ export default function VehiclesScreen({ navigation }) {
 
       Alert.alert(
         t('common.error'),
-        t('garage.loadError')
+        t('garage.loadError'),
+        [{ text: t('common.understood') }]
       );
     } finally {
       setLoading(false);

@@ -26,13 +26,13 @@ import {
 } from '../../../services/serviceRecordService';
 
 const SERVICE_TYPES = [
-  { value: 'oil', label: 'Масло и филтри' },
-  { value: 'timing', label: 'Ангренаж' },
-  { value: 'brakes', label: 'Спирачна система' },
-  { value: 'suspension', label: 'Окачване' },
-  { value: 'tires', label: 'Гуми' },
-  { value: 'repair', label: 'Ремонт' },
-  { value: 'other', label: 'Друго' },
+  { value: 'oil', storedTitle: 'Масло и филтри' },
+  { value: 'timing', storedTitle: 'Ангренаж' },
+  { value: 'brakes', storedTitle: 'Спирачна система' },
+  { value: 'suspension', storedTitle: 'Окачване' },
+  { value: 'tires', storedTitle: 'Гуми' },
+  { value: 'repair', storedTitle: 'Ремонт' },
+  { value: 'other', storedTitle: 'Друго' },
 ];
 
 function getTodayDate() {
@@ -175,7 +175,7 @@ export default function ServiceFormScreen({ route, navigation }) {
 
     const formData = {
       serviceType,
-      title: selectedType?.label || 'Обслужване',
+      title: selectedType?.storedTitle || 'Обслужване',
       date: dateValue,
       mileage: mileageValue,
       description,
@@ -285,7 +285,7 @@ export default function ServiceFormScreen({ route, navigation }) {
           disabled={saving}
         >
           <Text style={styles.inputText}>
-            {selectedType ? t('serviceCategories.' + selectedType.value, { defaultValue: selectedType.label }) : ''}
+            {selectedType ? t('serviceCategories.' + selectedType.value) : ''}
           </Text>
 
           <Ionicons
@@ -314,7 +314,7 @@ export default function ServiceFormScreen({ route, navigation }) {
                       styles.dropdownSelected,
                   ]}
                 >
-                  {t('serviceCategories.' + item.value, { defaultValue: item.label })}
+                  {t('serviceCategories.' + item.value)}
                 </Text>
 
                 {serviceType === item.value && (

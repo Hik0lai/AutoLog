@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   StyleSheet,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 const colors = {
   background: '#101319',
@@ -41,11 +42,13 @@ export default function CustomAlert({
   title,
   message,
   type = 'info',
-  confirmText = 'Разбрах',
+  confirmText,
   onConfirm,
   cancelText,
   onCancel,
 }) {
+  const { t } = useTranslation();
+
   if (!visible) {
     return null;
   }
@@ -86,7 +89,7 @@ export default function CustomAlert({
             onPress={onConfirm}
             activeOpacity={0.8}
           >
-            <Text style={styles.confirmText}>{confirmText}</Text>
+            <Text style={styles.confirmText}>{confirmText ?? t('common.understood')}</Text>
           </TouchableOpacity>
         </View>
       </View>

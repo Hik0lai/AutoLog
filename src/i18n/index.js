@@ -21,6 +21,7 @@ const resources = {
 };
 
 let initializationPromise = null;
+let startupLanguage = DEFAULT_LANGUAGE;
 
 async function getSavedLanguage() {
   try {
@@ -46,6 +47,7 @@ export function initializeI18n() {
   if (!initializationPromise) {
     initializationPromise = (async () => {
       const language = await getSavedLanguage();
+      startupLanguage = language;
 
       await i18n
         .use(initReactI18next)
@@ -109,6 +111,12 @@ export function getCurrentLanguage() {
     i18n.language ||
     DEFAULT_LANGUAGE
   );
+}
+
+export function getStartupMessages() {
+  // The bundled resources are available even if i18next fails to initialize.
+  const { startup, common } = resources[startupLanguage].translation;
+  return { error: startup.error, retry: common.retry };
 }
 
 export default i18n;

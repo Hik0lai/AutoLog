@@ -207,9 +207,10 @@ export default function VehicleFormScreen({ route, navigation }) {
         setImageRemoved(false);
       }
     } catch (error) {
+      console.error('Vehicle image selection error:', error);
       showAlert({
         title: t('common.error'),
-        message: error.message,
+        message: t('vehicleForm.imageReadError'),
         type: 'error',
       });
     }
@@ -345,13 +346,10 @@ export default function VehicleFormScreen({ route, navigation }) {
         });
       }
     } catch (error) {
-      let message =
-        error.message || t('vehicleForm.saveErrorMessage');
-
-      if (error.code === '23505') {
-        message =
-          t('vehicleForm.duplicateVehicle');
-      }
+      console.error('Vehicle save error:', error);
+      const message = error.code === '23505'
+        ? t('vehicleForm.duplicateVehicle')
+        : t('vehicleForm.saveErrorMessage');
 
       showAlert({
         title: t('vehicleForm.saveError'),

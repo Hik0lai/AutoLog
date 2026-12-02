@@ -1,5 +1,6 @@
 
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -24,6 +25,7 @@ const colors = {
 
 export default function LoginScreen({ navigation }) {
   const { signIn } = useAuth();
+  const { t } = useTranslation();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -55,8 +57,8 @@ export default function LoginScreen({ navigation }) {
   const handleLogin = async () => {
     if (!email.trim() || !password) {
       showAlert(
-        'Липсва информация',
-        'Попълни имейл и парола.',
+        t('auth.missingInfo'),
+        t('auth.login.requiredFields'),
         'warning'
       );
       return;
@@ -68,14 +70,18 @@ export default function LoginScreen({ navigation }) {
       const { error } = await signIn(email.trim(), password);
 
       if (error) {
-        showAlert(
-          'Грешка при вход',
-          error.message,
-          'error'
-        );
+        let message = t('auth.login.errorMessage');
+
+        if (error.code === 'invalid_credentials') {
+          message = t('auth.login.invalidCredentials');
+        } else if (error.code === 'email_not_confirmed') {
+          message = t('auth.login.emailNotConfirmed');
+        }
+
+        showAlert(t('auth.login.errorTitle'), message, 'error');
       }
-    } catch (error) {
-      showAlert('Грешка', error.message, 'error');
+    } catch {
+      showAlert(t('auth.login.errorTitle'), t('auth.login.errorMessage'), 'error');
     } finally {
       setLoading(false);
     }
@@ -94,17 +100,17 @@ export default function LoginScreen({ navigation }) {
         <View style={styles.header}>
           <Text style={styles.logo}>AutoLog</Text>
           <Text style={styles.subtitle}>
-            Всичко за автомобила ти на едно място.
+            {t('auth.login.subtitle')}
           </Text>
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.title}>Добре дошъл!</Text>
+          <Text style={styles.title}>{t('dashboard.greeting')}</Text>
           <Text style={styles.description}>
-            Влез в своя акаунт, за да продължиш.
+            {t('auth.login.description')}
           </Text>
 
-          <Text style={styles.label}>Имейл</Text>
+          <Text style={styles.label}>{t('auth.email')}</Text>
           <TextInput
             style={styles.input}
             placeholder="example@email.com"
@@ -116,10 +122,10 @@ export default function LoginScreen({ navigation }) {
             onChangeText={setEmail}
           />
 
-          <Text style={styles.label}>Парола</Text>
+          <Text style={styles.label}>{t('auth.password')}</Text>
           <TextInput
             style={styles.input}
-            placeholder="Въведи парола"
+            placeholder={t('auth.login.passwordPlaceholder')}
             placeholderTextColor={colors.muted}
             secureTextEntry
             value={password}
@@ -132,7 +138,7 @@ export default function LoginScreen({ navigation }) {
             disabled={loading}
           >
             <Text style={styles.buttonText}>
-              {loading ? 'Влизане...' : 'Вход'}
+              {loading ? t('auth.login.loading') : t('auth.login.submit')}
             </Text>
           </TouchableOpacity>
 
@@ -141,9 +147,9 @@ export default function LoginScreen({ navigation }) {
             onPress={() => navigation.navigate('Register')}
           >
             <Text style={styles.registerText}>
-              Нямаш акаунт?{' '}
+              {t('auth.login.noAccount')}{' '}
               <Text style={styles.registerHighlight}>
-                Регистрирай се
+                {t('auth.login.registerLink')}
               </Text>
             </Text>
           </TouchableOpacity>

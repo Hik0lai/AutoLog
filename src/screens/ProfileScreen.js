@@ -33,12 +33,10 @@ const LANGUAGES = [
   {
     code: 'bg',
     flag: '🇧🇬',
-    name: 'Български',
   },
   {
     code: 'en',
     flag: '🇬🇧',
-    name: 'English',
   },
 ];
 
@@ -509,7 +507,7 @@ export default function ProfileScreen() {
                       handleLanguageChange(language.code)
                     }
                     accessibilityRole="radio"
-                    accessibilityLabel={language.name}
+                    accessibilityLabel={t(`languages.${language.code}`)}
                     accessibilityState={{
                       checked: isSelected,
                       disabled: languageLoading,
@@ -526,7 +524,7 @@ export default function ProfileScreen() {
                           styles.languageNameSelected,
                       ]}
                     >
-                      {language.name}
+                      {t(`languages.${language.code}`)}
                     </Text>
 
                     <Ionicons

@@ -785,6 +785,8 @@ export default function ReminderFormScreen({
                 value={dueDate}
                 mode="date"
                 display="default"
+                positiveButton={{ label: t('common.confirm') }}
+                negativeButton={{ label: t('common.cancel') }}
                 onChange={handleDateChange}
               />
             )}

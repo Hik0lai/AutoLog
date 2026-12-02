@@ -1,5 +1,6 @@
 
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Alert,
   KeyboardAvoidingView,
@@ -25,6 +26,7 @@ const colors = {
 
 export default function RegisterScreen({ navigation }) {
   const { signUp } = useAuth();
+  const { t } = useTranslation();
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -32,16 +34,20 @@ export default function RegisterScreen({ navigation }) {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
+  const showAlert = (title, message) => {
+    Alert.alert(title, message, [{ text: t('common.understood') }]);
+  };
+
   const handleRegister = async () => {
     if (!fullName.trim() || !email.trim() || !password || !confirmPassword) {
-      Alert.alert('Липсва информация', 'Попълни всички полета.');
+      showAlert(t('auth.missingInfo'), t('auth.register.requiredFields'));
       return;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailRegex.test(email.trim())) {
-      Alert.alert('Невалиден имейл', 'Провери въведения имейл адрес.');
+      showAlert(t('auth.register.invalidEmailTitle'), t('auth.register.invalidEmail'));
       return;
     }
 
@@ -50,15 +56,15 @@ export default function RegisterScreen({ navigation }) {
       !/[A-Z]/.test(password) ||
       !/[0-9]/.test(password)
     ) {
-      Alert.alert(
-        'Слаба парола',
-        'Паролата трябва да съдържа поне 8 символа, една главна буква и една цифра.'
+      showAlert(
+        t('auth.register.weakPasswordTitle'),
+        t('auth.register.weakPassword')
       );
       return;
     }
 
     if (password !== confirmPassword) {
-      Alert.alert('Грешка', 'Паролите не съвпадат.');
+      showAlert(t('common.error'), t('auth.register.passwordMismatch'));
       return;
     }
 
@@ -72,25 +78,25 @@ export default function RegisterScreen({ navigation }) {
       );
 
       if (error) {
-        Alert.alert('Грешка при регистрация', error.message);
+        showAlert(t('auth.register.errorTitle'), t('auth.register.errorMessage'));
         return;
       }
 
       if (data?.session) {
-        Alert.alert(
-          'Успешна регистрация',
-          'Акаунтът ти е създаден успешно.'
+        showAlert(
+          t('auth.register.successTitle'),
+          t('auth.register.successMessage')
         );
       } else {
-        Alert.alert(
-          'Почти готово!',
-          'Изпратихме ти имейл за потвърждение. Отвори го и потвърди регистрацията си.'
+        showAlert(
+          t('auth.register.confirmEmailTitle'),
+          t('auth.register.confirmEmailMessage')
         );
 
         navigation.navigate('Login');
       }
-    } catch (error) {
-      Alert.alert('Грешка', error.message);
+    } catch {
+      showAlert(t('auth.register.errorTitle'), t('auth.register.errorMessage'));
     } finally {
       setLoading(false);
     }
@@ -108,27 +114,27 @@ export default function RegisterScreen({ navigation }) {
         <View style={styles.header}>
           <Text style={styles.logo}>AutoLog</Text>
           <Text style={styles.subtitle}>
-            Създай своя акаунт и следи всичко за автомобила си.
+            {t('auth.register.subtitle')}
           </Text>
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.title}>Регистрация</Text>
+          <Text style={styles.title}>{t('auth.register.title')}</Text>
           <Text style={styles.description}>
-            Попълни данните, за да създадеш акаунт.
+            {t('auth.register.description')}
           </Text>
 
-          <Text style={styles.label}>Име и фамилия</Text>
+          <Text style={styles.label}>{t('auth.register.fullName')}</Text>
           <TextInput
             style={styles.input}
-            placeholder="Твоето име"
+            placeholder={t('auth.register.fullNamePlaceholder')}
             placeholderTextColor={colors.muted}
             autoCapitalize="words"
             value={fullName}
             onChangeText={setFullName}
           />
 
-          <Text style={styles.label}>Имейл</Text>
+          <Text style={styles.label}>{t('auth.email')}</Text>
           <TextInput
             style={styles.input}
             placeholder="example@email.com"
@@ -140,20 +146,20 @@ export default function RegisterScreen({ navigation }) {
             onChangeText={setEmail}
           />
 
-          <Text style={styles.label}>Парола</Text>
+          <Text style={styles.label}>{t('auth.password')}</Text>
           <TextInput
             style={styles.input}
-            placeholder="Минимум 8 символа"
+            placeholder={t('auth.register.passwordPlaceholder')}
             placeholderTextColor={colors.muted}
             secureTextEntry
             value={password}
             onChangeText={setPassword}
           />
 
-          <Text style={styles.label}>Повтори паролата</Text>
+          <Text style={styles.label}>{t('auth.register.confirmPassword')}</Text>
           <TextInput
             style={styles.input}
-            placeholder="Въведи паролата отново"
+            placeholder={t('auth.register.confirmPasswordPlaceholder')}
             placeholderTextColor={colors.muted}
             secureTextEntry
             value={confirmPassword}
@@ -166,7 +172,7 @@ export default function RegisterScreen({ navigation }) {
             disabled={loading}
           >
             <Text style={styles.buttonText}>
-              {loading ? 'Регистрация...' : 'Създай акаунт'}
+              {loading ? t('auth.register.loading') : t('auth.register.submit')}
             </Text>
           </TouchableOpacity>
 
@@ -175,8 +181,8 @@ export default function RegisterScreen({ navigation }) {
             onPress={() => navigation.navigate('Login')}
           >
             <Text style={styles.loginText}>
-              Вече имаш акаунт?{' '}
-              <Text style={styles.loginHighlight}>Влез тук</Text>
+              {t('auth.register.hasAccount')}{' '}
+              <Text style={styles.loginHighlight}>{t('auth.register.loginLink')}</Text>
             </Text>
           </TouchableOpacity>
         </View>
