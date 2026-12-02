@@ -31,6 +31,12 @@ export function getAppLocale() {
   return language === 'en' ? 'en-GB' : 'bg-BG';
 }
 
+export function formatNumber(value, digits = 3) {
+  return Number(value).toLocaleString(getAppLocale(), {
+    maximumFractionDigits: digits,
+  });
+}
+
 export function getRemainingDays(dueDate) {
   if (!dueDate) return null;
 

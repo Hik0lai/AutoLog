@@ -16,6 +16,16 @@ import {
 
 import { Ionicons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
+import { useTranslation } from 'react-i18next';
+
+import { formatCurrency } from '../../utils/currencyUtils';
+import { getAppLocale } from '../../utils/reminderUtils';
+
+import {
+  normalizeFuelType,
+  getFuelLabel,
+  getFuelUnit,
+} from '../../utils/vehicleUtils';
 
 import colors from '../../constants/colors';
 import spacing from '../../constants/spacing';
@@ -31,48 +41,31 @@ import {
 } from '../../services/expenseService';
 
 const CATEGORIES = [
-  { value: 'fuel', label: 'Гориво', icon: 'speedometer-outline' },
-  { value: 'repairs', label: 'Ремонти и обслужване', icon: 'construct-outline' },
-  { value: 'consumables', label: 'Консумативи', icon: 'settings-outline' },
-  { value: 'insurance', label: 'Застраховки', icon: 'shield-checkmark-outline' },
-  { value: 'fees', label: 'Данъци и такси', icon: 'receipt-outline' },
-  { value: 'vignette', label: 'Винетки', icon: 'ticket-outline' },
-  { value: 'inspection', label: 'Технически преглед', icon: 'clipboard-outline' },
-  { value: 'parking', label: 'Паркинг', icon: 'car-outline' },
-  { value: 'car_wash', label: 'Автомивка', icon: 'water-outline' },
-  { value: 'other', label: 'Други', icon: 'ellipsis-horizontal-outline' },
+  { value: 'fuel', labelKey: 'activity.categories.fuel', icon: 'speedometer-outline' },
+  { value: 'repairs', labelKey: 'activity.categories.repairs', icon: 'construct-outline' },
+  { value: 'consumables', labelKey: 'activity.categories.consumables', icon: 'settings-outline' },
+  { value: 'insurance', labelKey: 'activity.categories.insurance', icon: 'shield-checkmark-outline' },
+  { value: 'fees', labelKey: 'activity.categories.fees', icon: 'receipt-outline' },
+  { value: 'vignette', labelKey: 'activity.categories.vignette', icon: 'ticket-outline' },
+  { value: 'inspection', labelKey: 'activity.categories.inspection', icon: 'clipboard-outline' },
+  { value: 'parking', labelKey: 'activity.categories.parking', icon: 'car-outline' },
+  { value: 'car_wash', labelKey: 'activity.categories.car_wash', icon: 'water-outline' },
+  { value: 'other', labelKey: 'activity.categories.other', icon: 'ellipsis-horizontal-outline' },
 ];
 
 function normalizeFuel(value) {
-  const fuel = String(value || '').trim().toLowerCase();
+  const normalized = normalizeFuelType(value);
 
-  const fuelMap = {
-    petrol: 'petrol',
-    gasoline: 'petrol',
-    benzine: 'petrol',
-    бензин: 'petrol',
-
-    diesel: 'diesel',
-    дизел: 'diesel',
-
-    lpg: 'lpg',
-    gas: 'lpg',
-    газ: 'lpg',
-    пропан: 'lpg',
-
-    cng: 'cng',
-    methane: 'cng',
-    метан: 'cng',
-
-    hybrid: 'hybrid',
-    хибрид: 'hybrid',
-
-    electric: 'electric',
-    електрически: 'electric',
-    електричество: 'electric',
-  };
-
-  return fuelMap[fuel] || null;
+  return [
+    'petrol',
+    'diesel',
+    'lpg',
+    'cng',
+    'hybrid',
+    'electric',
+  ].includes(normalized)
+    ? normalized
+    : null;
 }
 
 function getFuelOptions(vehicle) {
@@ -83,44 +76,47 @@ function getFuelOptions(vehicle) {
   const primary = normalizeFuel(vehicle.primary_fuel);
   const additional = normalizeFuel(vehicle.additional_fuel);
 
-  const addFuel = (value, label) => {
+  const addFuel = (value) => {
     if (!options.some((item) => item.value === value)) {
-      options.push({ value, label });
+      options.push({
+        value,
+        fuelType: value,
+      });
     }
   };
 
   if (primary === 'petrol') {
-    addFuel('petrol', 'Бензин');
+    addFuel('petrol');
   }
 
   if (primary === 'diesel') {
-    addFuel('diesel', 'Дизел');
+    addFuel('diesel');
   }
 
   if (primary === 'hybrid') {
-    addFuel('petrol', 'Бензин');
-    addFuel('diesel', 'Дизел');
-    addFuel('electric', 'Електричество');
+    addFuel('petrol');
+    addFuel('diesel');
+    addFuel('electric');
   }
 
   if (primary === 'electric') {
-    addFuel('electric', 'Електричество');
+    addFuel('electric');
   }
 
   if (primary === 'lpg' || additional === 'lpg') {
-    addFuel('lpg', 'Газ (LPG)');
+    addFuel('lpg');
   }
 
   if (primary === 'cng' || additional === 'cng') {
-    addFuel('cng', 'Метан (CNG)');
+    addFuel('cng');
   }
 
   if (options.length === 0) {
-    addFuel('petrol', 'Бензин');
-    addFuel('diesel', 'Дизел');
-    addFuel('lpg', 'Газ (LPG)');
-    addFuel('cng', 'Метан (CNG)');
-    addFuel('electric', 'Електричество');
+    addFuel('petrol');
+    addFuel('diesel');
+    addFuel('lpg');
+    addFuel('cng');
+    addFuel('electric');
   }
 
   return options;
@@ -163,14 +159,11 @@ function formatDatabaseDate(date) {
 }
 
 function formatDisplayDate(date) {
-  return date.toLocaleDateString('bg-BG');
-}
-
-function formatMoney(value) {
-  return new Intl.NumberFormat('bg-BG', {
-    style: 'currency',
-    currency: 'EUR',
-  }).format(value || 0);
+  return date.toLocaleDateString(getAppLocale(), {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
 }
 
 function Selector({
@@ -182,9 +175,23 @@ function Selector({
   onToggle,
   onSelect,
 }) {
+  const { t } = useTranslation();
+
   const selected = options.find(
     (option) => option.value === value
   );
+
+  function getOptionLabel(option) {
+    if (option?.fuelType) {
+      return getFuelLabel(option.fuelType, t);
+    }
+
+    if (option?.labelKey) {
+      return t(option.labelKey);
+    }
+
+    return option?.label || placeholder;
+  }
 
   return (
     <View style={styles.field}>
@@ -209,7 +216,7 @@ function Selector({
             !selected && styles.placeholder,
           ]}
         >
-          {selected?.label || placeholder}
+          {getOptionLabel(selected)}
         </Text>
 
         <Ionicons
@@ -240,7 +247,7 @@ function Selector({
               )}
 
               <Text style={styles.optionText}>
-                {option.label}
+                {getOptionLabel(option)}
               </Text>
 
               {value === option.value && (
@@ -262,6 +269,7 @@ export default function ExpenseFormScreen({
   route,
   navigation,
 }) {
+  const { t } = useTranslation();
   const { user } = useAuth();
 
   const existingExpense = route.params?.expense;
@@ -388,8 +396,8 @@ export default function ExpenseFormScreen({
         console.error('Load vehicles error:', error);
 
         showAlert(
-          'Грешка',
-          'Автомобилите не можаха да бъдат заредени.',
+          t('common.error'),
+          t('expenseForm.vehiclesLoadError'),
           'error'
         );
       } finally {
@@ -404,7 +412,7 @@ export default function ExpenseFormScreen({
     return () => {
       active = false;
     };
-  }, [user?.id]);
+  }, [user?.id, t]);
 
   const selectedVehicle = vehicles.find(
     (vehicle) => vehicle.id === vehicleId
@@ -414,13 +422,8 @@ export default function ExpenseFormScreen({
 
   const isFuel = category === 'fuel';
   const isElectric = fuelType === 'electric';
-  const isCng = fuelType === 'cng';
 
-  const quantityUnit = isElectric
-    ? 'kWh'
-    : isCng
-      ? 'кг'
-      : 'л';
+  const quantityUnit = getFuelUnit(fuelType, t);
 
   const supportsFullTank = isFuel && !isElectric;
 
@@ -509,16 +512,16 @@ export default function ExpenseFormScreen({
 
   const validateForm = () => {
     if (!selectedVehicle) {
-      return 'Моля, избери автомобил.';
+      return t('expenseForm.validation.vehicleRequired');
     }
 
     if (!category) {
-      return 'Моля, избери категория.';
+      return t('expenseForm.validation.categoryRequired');
     }
 
     if (isFuel) {
       if (!fuelType) {
-        return 'Моля, избери вид гориво.';
+        return t('expenseForm.validation.fuelRequired');
       }
 
       if (
@@ -527,7 +530,7 @@ export default function ExpenseFormScreen({
         quantityValue > 9999999.999 ||
         !/^\d+([.,]\d{1,3})?$/.test(liters.trim())
       ) {
-        return 'Въведи валидно количество с до три знака след десетичната запетая.';
+        return t('expenseForm.validation.invalidQuantity');
       }
 
       if (
@@ -536,14 +539,14 @@ export default function ExpenseFormScreen({
         priceValue > 9999999.999 ||
         !/^\d+([.,]\d{1,3})?$/.test(pricePerLiter.trim())
       ) {
-        return 'Въведи валидна единична цена с до три знака след десетичната запетая.';
+        return t('expenseForm.validation.invalidPrice');
       }
 
       if (
         calculatedAmount <= 0 ||
         calculatedAmount > 9999999999.99
       ) {
-        return 'Изчислената сума е невалидна.';
+        return t('expenseForm.validation.invalidCalculatedAmount');
       }
     } else {
       const amountValue = parseDecimal(amount);
@@ -554,7 +557,7 @@ export default function ExpenseFormScreen({
         amountValue > 9999999999.99 ||
         !/^\d+([.,]\d{1,2})?$/.test(amount.trim())
       ) {
-        return 'Въведи валидна сума с до два знака след десетичната запетая.';
+        return t('expenseForm.validation.invalidAmount');
       }
     }
 
@@ -567,7 +570,7 @@ export default function ExpenseFormScreen({
         mileageValue < 0 ||
         mileageValue > 2147483647
       ) {
-        return 'Километражът трябва да бъде валидно цяло положително число или нула.';
+        return t('expenseForm.validation.invalidMileage');
       }
     }
 
@@ -576,7 +579,7 @@ export default function ExpenseFormScreen({
       fullTank &&
       mileage.trim() === ''
     ) {
-      return 'Въведи километража при зареждане до пълен резервоар.';
+      return t('expenseForm.validation.fullTankMileageRequired');
     }
 
     return null;
@@ -589,7 +592,7 @@ export default function ExpenseFormScreen({
 
     if (validationError) {
       showAlert(
-        'Невалидни данни',
+        t('expenseForm.invalidData'),
         validationError,
         'warning'
       );
@@ -641,10 +644,10 @@ export default function ExpenseFormScreen({
       setSaved(true);
 
       showAlert(
-        'Успешен запис',
+        t('expenseForm.saveSuccess'),
         isEditing
-          ? 'Разходът беше актуализиран успешно.'
-          : 'Разходът беше добавен успешно.',
+          ? t('expenseForm.updateSuccessMessage')
+          : t('expenseForm.createSuccessMessage'),
         'success',
         () => {
           hideAlert();
@@ -655,9 +658,8 @@ export default function ExpenseFormScreen({
       console.error('Save expense error:', error);
 
       showAlert(
-        'Грешка при записване',
-        error.message ||
-          'Разходът не можа да бъде записан.',
+        t('expenseForm.saveError'),
+        t('expenseForm.saveErrorMessage'),
         'error'
       );
     } finally {
@@ -691,13 +693,13 @@ export default function ExpenseFormScreen({
 
             <View style={styles.headerText}>
               <Text style={styles.subtitle}>
-                МОЯТ AUTOLOG
+                {t('dashboard.title')}
               </Text>
 
               <Text style={styles.title}>
                 {isEditing
-                  ? 'Редактирай разход'
-                  : 'Добави разход'}
+                  ? t('expenseForm.editTitle')
+                  : t('expenses.addExpense')}
               </Text>
             </View>
           </View>
@@ -717,24 +719,23 @@ export default function ExpenseFormScreen({
               />
 
               <Text style={styles.emptyTitle}>
-                Няма налични автомобили
+                {t('expenseForm.noVehicles')}
               </Text>
 
               <Text style={styles.emptyDescription}>
-                За да добавиш разход, първо трябва да
-                добавиш автомобил в гаража.
+                {t('expenseForm.noVehiclesDescription')}
               </Text>
             </View>
           ) : (
             <>
               <View style={styles.formCard}>
                 <Text style={styles.sectionTitle}>
-                  Основна информация
+                  {t('expenseForm.basicInformation')}
                 </Text>
 
                 <Selector
-                  label="Автомобил *"
-                  placeholder="Избери автомобил"
+                  label={t('expenseForm.vehicleRequiredLabel')}
+                  placeholder={t('expenseForm.selectVehicle')}
                   options={vehicleOptions}
                   value={vehicleId}
                   expanded={expandedSelector === 'vehicle'}
@@ -743,8 +744,8 @@ export default function ExpenseFormScreen({
                 />
 
                 <Selector
-                  label="Категория *"
-                  placeholder="Избери категория"
+                  label={t('expenseForm.categoryRequiredLabel')}
+                  placeholder={t('expenseForm.selectCategory')}
                   options={CATEGORIES}
                   value={category}
                   expanded={expandedSelector === 'category'}
@@ -754,7 +755,7 @@ export default function ExpenseFormScreen({
 
                 <View style={styles.field}>
                   <Text style={styles.label}>
-                    Дата на разхода *
+                    {t('expenseForm.expenseDate')}
                   </Text>
 
                   <TouchableOpacity
@@ -787,7 +788,7 @@ export default function ExpenseFormScreen({
                           onPress={() => setShowDatePicker(false)}
                         >
                           <Text style={styles.doneText}>
-                            Готово
+                            {t('expenseForm.done')}
                           </Text>
                         </TouchableOpacity>
                       )}
@@ -799,12 +800,12 @@ export default function ExpenseFormScreen({
               {isFuel ? (
                 <View style={styles.formCard}>
                   <Text style={styles.sectionTitle}>
-                    Зареждане
+                    {t('expenseForm.refueling')}
                   </Text>
 
                   <Selector
-                    label="Вид гориво *"
-                    placeholder="Избери вид гориво"
+                    label={t('expenseForm.fuelType')}
+                    placeholder={t('expenseForm.selectFuel')}
                     options={fuelOptions}
                     value={fuelType}
                     expanded={expandedSelector === 'fuel'}
@@ -815,14 +816,14 @@ export default function ExpenseFormScreen({
                   <View style={styles.inputRow}>
                     <View style={styles.halfField}>
                       <Text style={styles.label}>
-                        Количество ({quantityUnit}) *
+                        {t('expenseForm.quantity', { unit: quantityUnit })}
                       </Text>
 
                       <TextInput
                         style={styles.input}
                         value={liters}
                         onChangeText={setLiters}
-                        placeholder="0,00"
+                        placeholder={t('expenseForm.placeholders.decimal')}
                         placeholderTextColor={colors.textSecondary}
                         keyboardType="decimal-pad"
                       />
@@ -830,14 +831,14 @@ export default function ExpenseFormScreen({
 
                     <View style={styles.halfField}>
                       <Text style={styles.label}>
-                        Цена (€/{quantityUnit}) *
+                        {t('expenseForm.unitPrice', { unit: quantityUnit })}
                       </Text>
 
                       <TextInput
                         style={styles.input}
                         value={pricePerLiter}
                         onChangeText={setPricePerLiter}
-                        placeholder="0,00"
+                        placeholder={t('expenseForm.placeholders.decimal')}
                         placeholderTextColor={colors.textSecondary}
                         keyboardType="decimal-pad"
                       />
@@ -846,15 +847,15 @@ export default function ExpenseFormScreen({
 
                   <View style={styles.calculatedCard}>
                     <Text style={styles.calculatedLabel}>
-                      ОБЩА СУМА
+                      {t('expenseForm.totalAmount')}
                     </Text>
 
                     <Text style={styles.calculatedAmount}>
-                      {formatMoney(calculatedAmount)}
+                      {formatCurrency(calculatedAmount)}
                     </Text>
 
                     <Text style={styles.helperText}>
-                      Сумата се изчислява автоматично.
+                      {t('expenseForm.calculatedAmountNote')}
                     </Text>
                   </View>
 
@@ -862,12 +863,11 @@ export default function ExpenseFormScreen({
                     <View style={styles.switchRow}>
                       <View style={styles.switchText}>
                         <Text style={styles.switchTitle}>
-                          Пълен резервоар
+                          {t('expenses.fullTank')}
                         </Text>
 
                         <Text style={styles.helperText}>
-                          За изчисляване на средния разход
-                          на гориво.
+                          {t('expenseForm.fullTankDescription')}
                         </Text>
                       </View>
 
@@ -886,19 +886,19 @@ export default function ExpenseFormScreen({
               ) : (
                 <View style={styles.formCard}>
                   <Text style={styles.sectionTitle}>
-                    Финансова информация
+                    {t('expenseForm.financialInformation')}
                   </Text>
 
                   <View style={styles.field}>
                     <Text style={styles.label}>
-                      Сума (€) *
+                      {t('expenseForm.amount')}
                     </Text>
 
                     <TextInput
                       style={styles.input}
                       value={amount}
                       onChangeText={setAmount}
-                      placeholder="0,00"
+                      placeholder={t('expenseForm.placeholders.decimal')}
                       placeholderTextColor={colors.textSecondary}
                       keyboardType="decimal-pad"
                     />
@@ -913,9 +913,7 @@ export default function ExpenseFormScreen({
                       />
 
                       <Text style={styles.infoText}>
-                        Разходите от сервизната история
-                        се отчитат автоматично. Не ги
-                        въвеждай повторно тук.
+                        {t('expenseForm.serviceHistoryNote')}
                       </Text>
                     </View>
                   )}
@@ -924,12 +922,12 @@ export default function ExpenseFormScreen({
 
               <View style={styles.formCard}>
                 <Text style={styles.sectionTitle}>
-                  Допълнителна информация
+                  {t('expenseForm.additionalInformation')}
                 </Text>
 
                 <View style={styles.field}>
                   <Text style={styles.label}>
-                    Километраж (км)
+                    {t('expenseForm.mileage')}
                     {supportsFullTank && fullTank ? ' *' : ''}
                   </Text>
 
@@ -940,7 +938,7 @@ export default function ExpenseFormScreen({
                     placeholder={
                       selectedVehicle?.mileage != null
                         ? String(selectedVehicle.mileage)
-                        : 'Въведи километраж'
+                        : t('expenseForm.placeholders.mileage')
                     }
                     placeholderTextColor={colors.textSecondary}
                     keyboardType="number-pad"
@@ -953,7 +951,7 @@ export default function ExpenseFormScreen({
                       }
                     >
                       <Text style={styles.useMileageText}>
-                        Използвай текущия километраж
+                        {t('expenseForm.useCurrentMileage')}
                       </Text>
                     </TouchableOpacity>
                   )}
@@ -961,14 +959,14 @@ export default function ExpenseFormScreen({
 
                 <View style={styles.field}>
                   <Text style={styles.label}>
-                    Описание
+                    {t('expenseForm.description')}
                   </Text>
 
                   <TextInput
                     style={[styles.input, styles.textArea]}
                     value={description}
                     onChangeText={setDescription}
-                    placeholder="Допълнителна информация за разхода..."
+                    placeholder={t('expenseForm.placeholders.description')}
                     placeholderTextColor={colors.textSecondary}
                     multiline
                     textAlignVertical="top"
@@ -997,8 +995,8 @@ export default function ExpenseFormScreen({
 
                     <Text style={styles.saveButtonText}>
                       {isEditing
-                        ? 'Запази промените'
-                        : 'Запази разхода'}
+                        ? t('vehicleForm.saveChanges')
+                        : t('expenseForm.saveExpense')}
                     </Text>
                   </>
                 )}
@@ -1013,7 +1011,7 @@ export default function ExpenseFormScreen({
         title={alert.title}
         message={alert.message}
         type={alert.type}
-        confirmText="Разбрах"
+        confirmText={t('common.understood')}
         onConfirm={alert.onConfirm || hideAlert}
       />
     </View>

@@ -11,6 +11,21 @@ import {
 
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
+import { useTranslation } from 'react-i18next';
+
+import { formatCurrency } from '../../utils/currencyUtils';
+
+import {
+  formatNumber,
+  formatDate as formatLocalizedDate,
+  formatMileage,
+} from '../../utils/reminderUtils';
+
+import {
+  normalizeFuelType,
+  getFuelLabel,
+  getFuelUnit,
+} from '../../utils/vehicleUtils';
 
 import colors from '../../constants/colors';
 import spacing from '../../constants/spacing';
@@ -25,89 +40,59 @@ import {
 
 const CATEGORIES = {
   fuel: {
-    label: 'Гориво',
+    labelKey: 'activity.categories.fuel',
     icon: 'speedometer-outline',
     color: '#3B82F6',
   },
   repairs: {
-    label: 'Ремонти и обслужване',
+    labelKey: 'activity.categories.repairs',
     icon: 'construct-outline',
     color: '#F59E0B',
   },
   consumables: {
-    label: 'Консумативи',
+    labelKey: 'activity.categories.consumables',
     icon: 'settings-outline',
     color: '#A855F7',
   },
   insurance: {
-    label: 'Застраховки',
+    labelKey: 'activity.categories.insurance',
     icon: 'shield-checkmark-outline',
     color: '#22C55E',
   },
   fees: {
-    label: 'Данъци и такси',
+    labelKey: 'activity.categories.fees',
     icon: 'receipt-outline',
     color: '#06B6D4',
   },
   vignette: {
-    label: 'Винетки',
+    labelKey: 'activity.categories.vignette',
     icon: 'ticket-outline',
     color: '#EAB308',
   },
   inspection: {
-    label: 'Технически преглед',
+    labelKey: 'activity.categories.inspection',
     icon: 'clipboard-outline',
     color: '#14B8A6',
   },
   parking: {
-    label: 'Паркинг',
+    labelKey: 'activity.categories.parking',
     icon: 'car-outline',
     color: '#6366F1',
   },
   car_wash: {
-    label: 'Автомивка',
+    labelKey: 'activity.categories.car_wash',
     icon: 'water-outline',
     color: '#0EA5E9',
   },
   other: {
-    label: 'Други',
+    labelKey: 'activity.categories.other',
     icon: 'ellipsis-horizontal-outline',
     color: '#94A3B8',
   },
 };
 
-const FUELS = {
-  petrol: { label: 'Бензин', unit: 'л' },
-  diesel: { label: 'Дизел', unit: 'л' },
-  lpg: { label: 'Газ (LPG)', unit: 'л' },
-  cng: { label: 'Метан (CNG)', unit: 'кг' },
-  electric: {
-    label: 'Електричество',
-    unit: 'kWh',
-  },
-};
-
-function formatMoney(value) {
-  return new Intl.NumberFormat('bg-BG', {
-    style: 'currency',
-    currency: 'EUR',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(Number(value) || 0);
-}
-
-function formatNumber(value, digits = 3) {
-  return Number(value).toLocaleString('bg-BG', {
-    maximumFractionDigits: digits,
-  });
-}
-
 function formatDate(value) {
-  if (!value) return '—';
-
-  const [year, month, day] = value.split('-');
-
-  return `${day}.${month}.${year} г.`;
+  return formatLocalizedDate(value) || '—';
 }
 
 function InfoRow({ label, value }) {
@@ -128,6 +113,7 @@ export default function ExpenseDetailsScreen({
   route,
   navigation,
 }) {
+  const { t } = useTranslation();
   const { user } = useAuth();
 
   const expenseId = route.params?.expenseId;
@@ -142,7 +128,7 @@ export default function ExpenseDetailsScreen({
     title: '',
     message: '',
     type: 'info',
-    confirmText: 'Разбрах',
+    confirmText: t('common.understood'),
     cancelText: undefined,
     onConfirm: null,
   });
@@ -158,7 +144,7 @@ export default function ExpenseDetailsScreen({
     title,
     message,
     type = 'info',
-    confirmText = 'Разбрах',
+    confirmText = t('common.understood'),
     cancelText,
     onConfirm,
   }) => {
@@ -176,7 +162,7 @@ export default function ExpenseDetailsScreen({
   const loadExpense = useCallback(async () => {
     if (!user?.id || !expenseId) {
       setExpense(null);
-      setError('Разходът не е намерен.');
+      setError(t('expenseDetails.notFound'));
       setLoading(false);
       return;
     }
@@ -192,7 +178,7 @@ export default function ExpenseDetailsScreen({
 
       if (!data) {
         setExpense(null);
-        setError('Разходът не е намерен.');
+        setError(t('expenseDetails.notFound'));
         return;
       }
 
@@ -202,12 +188,12 @@ export default function ExpenseDetailsScreen({
 
       setExpense(null);
       setError(
-        'Информацията за разхода не можа да бъде заредена.'
+        t('expenseDetails.loadError')
       );
     } finally {
       setLoading(false);
     }
-  }, [expenseId, user?.id]);
+  }, [expenseId, user?.id, t]);
 
   useFocusEffect(
     useCallback(() => {
@@ -234,8 +220,8 @@ export default function ExpenseDetailsScreen({
       await deleteExpense(expense.id, user.id);
 
       showAlert({
-        title: 'Успешно изтриване',
-        message: 'Разходът беше изтрит успешно.',
+        title: t('expenseDetails.deleteSuccess'),
+        message: t('expenseDetails.deleteSuccessMessage'),
         type: 'success',
         onConfirm: () => {
           hideAlert();
@@ -246,8 +232,8 @@ export default function ExpenseDetailsScreen({
       console.error('Delete expense error:', err);
 
       showAlert({
-        title: 'Грешка',
-        message: 'Разходът не можа да бъде изтрит.',
+        title: t('common.error'),
+        message: t('expenseDetails.deleteErrorMessage'),
         type: 'error',
       });
 
@@ -259,12 +245,12 @@ export default function ExpenseDetailsScreen({
     if (deleting) return;
 
     showAlert({
-      title: 'Изтриване на разход',
+      title: t('expenseDetails.deleteTitle'),
       message:
-        'Сигурен ли си, че искаш да изтриеш този разход? Действието е необратимо.',
+        t('expenseDetails.deleteConfirmation'),
       type: 'warning',
-      confirmText: 'Изтрий',
-      cancelText: 'Отказ',
+      confirmText: t('common.delete'),
+      cancelText: t('common.cancel'),
       onConfirm: handleDelete,
     });
   };
@@ -278,7 +264,7 @@ export default function ExpenseDetailsScreen({
         />
 
         <Text style={styles.secondaryText}>
-          Зареждане на разхода...
+          {t('expenseDetails.loading')}
         </Text>
       </View>
     );
@@ -294,7 +280,7 @@ export default function ExpenseDetailsScreen({
         />
 
         <Text style={styles.errorText}>
-          {error || 'Разходът не е намерен.'}
+          {error || t('expenseDetails.notFound')}
         </Text>
 
         <TouchableOpacity
@@ -302,7 +288,7 @@ export default function ExpenseDetailsScreen({
           onPress={loadExpense}
         >
           <Text style={styles.buttonText}>
-            Опитай отново
+            {t('common.retry')}
           </Text>
         </TouchableOpacity>
 
@@ -310,7 +296,7 @@ export default function ExpenseDetailsScreen({
           onPress={() => navigation.goBack()}
         >
           <Text style={styles.backText}>
-            Назад
+            {t('common.back')}
           </Text>
         </TouchableOpacity>
       </View>
@@ -325,14 +311,23 @@ export default function ExpenseDetailsScreen({
 
   const isFuel = expense.category === 'fuel';
 
-  const fuel = FUELS[expense.fuel_type] || {
-    label: expense.fuel_type || '—',
-    unit: 'л',
-  };
+  const categoryLabel = t(category.labelKey);
+
+  const fuelLabel = expense.fuel_type
+    ? getFuelLabel(expense.fuel_type, t)
+    : '—';
+
+  const fuelUnit = getFuelUnit(
+    expense.fuel_type,
+    t
+  );
+
+  const isElectric =
+    normalizeFuelType(expense.fuel_type) === 'electric';
 
   const vehicleName = vehicle
     ? `${vehicle.brand} ${vehicle.model}`
-    : 'Автомобил';
+    : t('common.vehicle');
 
   return (
     <View style={styles.container}>
@@ -355,11 +350,11 @@ export default function ExpenseDetailsScreen({
 
           <View style={styles.headerText}>
             <Text style={styles.subtitle}>
-              МОЯТ AUTOLOG
+              {t('dashboard.title')}
             </Text>
 
             <Text style={styles.title}>
-              Детайли на разхода
+              {t('expenseDetails.title')}
             </Text>
           </View>
         </View>
@@ -382,11 +377,11 @@ export default function ExpenseDetailsScreen({
           </View>
 
           <Text style={styles.categoryTitle}>
-            {category.label}
+            {categoryLabel}
           </Text>
 
           <Text style={styles.amount}>
-            {formatMoney(expense.amount)}
+            {formatCurrency(expense.amount)}
           </Text>
 
           <View style={styles.dateRow}>
@@ -404,30 +399,30 @@ export default function ExpenseDetailsScreen({
 
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>
-            Основна информация
+            {t('expenseForm.basicInformation')}
           </Text>
 
           <InfoRow
-            label="Автомобил"
+            label={t('common.vehicle')}
             value={vehicleName}
           />
 
           <InfoRow
-            label="Регистрационен номер"
+            label={t('vehicleForm.registrationNumber')}
             value={vehicle?.registration_number}
           />
 
           <InfoRow
-            label="Категория"
-            value={category.label}
+            label={t('expenses.category')}
+            value={categoryLabel}
           />
 
           <InfoRow
-            label="Километраж"
+            label={t('expenseDetails.mileage')}
             value={
               expense.mileage != null
-                ? `${formatNumber(expense.mileage, 0)} км`
-                : 'Не е въведен'
+                ? formatMileage(expense.mileage)
+                : t('expenseDetails.mileageNotEntered')
             }
           />
         </View>
@@ -435,33 +430,33 @@ export default function ExpenseDetailsScreen({
         {isFuel && (
           <View style={styles.card}>
             <Text style={styles.sectionTitle}>
-              Информация за зареждането
+              {t('expenseDetails.refuelingInformation')}
             </Text>
 
             <InfoRow
-              label="Вид гориво"
-              value={fuel.label}
+              label={t('expenseDetails.fuelType')}
+              value={fuelLabel}
             />
 
             <InfoRow
-              label="Количество"
+              label={t('expenseDetails.quantity')}
               value={
                 expense.liters != null
-                  ? `${formatNumber(expense.liters)} ${fuel.unit}`
+                  ? `${formatNumber(expense.liters)} ${fuelUnit}`
                   : '—'
               }
             />
 
             <InfoRow
-              label="Единична цена"
+              label={t('expenseDetails.unitPrice')}
               value={
                 expense.price_per_liter != null
-                  ? `${formatNumber(expense.price_per_liter)} €/${fuel.unit}`
+                  ? `${formatNumber(expense.price_per_liter)} €/${fuelUnit}`
                   : '—'
               }
             />
 
-            {expense.fuel_type !== 'electric' && (
+            {!isElectric && (
               <View style={styles.tankRow}>
                 <Ionicons
                   name={
@@ -485,8 +480,8 @@ export default function ExpenseDetailsScreen({
                   ]}
                 >
                   {expense.full_tank
-                    ? 'Пълен резервоар'
-                    : 'Частично зареждане'}
+                    ? t('expenses.fullTank')
+                    : t('expenseDetails.partialRefueling')}
                 </Text>
               </View>
             )}
@@ -495,12 +490,12 @@ export default function ExpenseDetailsScreen({
 
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>
-            Описание
+            {t('expenseForm.description')}
           </Text>
 
           <Text style={styles.description}>
             {expense.description ||
-              'Няма добавено описание.'}
+              t('serviceDetails.noDescription')}
           </Text>
         </View>
 
@@ -521,7 +516,7 @@ export default function ExpenseDetailsScreen({
             />
 
             <Text style={styles.buttonText}>
-              Редактирай
+              {t('common.edit')}
             </Text>
           </TouchableOpacity>
 
@@ -547,7 +542,7 @@ export default function ExpenseDetailsScreen({
                 />
 
                 <Text style={styles.deleteButtonText}>
-                  Изтрий
+                  {t('common.delete')}
                 </Text>
               </>
             )}

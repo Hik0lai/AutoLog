@@ -22,98 +22,87 @@ import { getCombinedExpenses } from '../services/expenseService';
 
 import FuelConsumptionCard from '../components/vehicles/FuelConsumptionCard';
 
+import { useTranslation } from 'react-i18next';
+import { formatCurrency } from '../utils/currencyUtils';
+import {
+  formatNumber,
+  formatDate as formatLocalizedDate,
+} from '../utils/reminderUtils';
+
+import {
+  getFuelLabel,
+  getFuelUnit,
+} from '../utils/vehicleUtils';
+
 const CATEGORIES = [
   {
     value: 'fuel',
-    label: 'Гориво',
+    labelKey: 'activity.categories.fuel',
     icon: 'speedometer-outline',
     color: '#3B82F6',
   },
   {
     value: 'repairs',
-    label: 'Ремонти и обслужване',
+    labelKey: 'activity.categories.repairs',
     icon: 'construct-outline',
     color: '#F59E0B',
   },
   {
     value: 'consumables',
-    label: 'Консумативи',
+    labelKey: 'activity.categories.consumables',
     icon: 'settings-outline',
     color: '#A855F7',
   },
   {
     value: 'insurance',
-    label: 'Застраховки',
+    labelKey: 'activity.categories.insurance',
     icon: 'shield-checkmark-outline',
     color: '#22C55E',
   },
   {
     value: 'fees',
-    label: 'Данъци и такси',
+    labelKey: 'activity.categories.fees',
     icon: 'receipt-outline',
     color: '#06B6D4',
   },
   {
     value: 'vignette',
-    label: 'Винетки',
+    labelKey: 'activity.categories.vignette',
     icon: 'ticket-outline',
     color: '#EAB308',
   },
   {
     value: 'inspection',
-    label: 'Технически преглед',
+    labelKey: 'activity.categories.inspection',
     icon: 'clipboard-outline',
     color: '#14B8A6',
   },
   {
     value: 'parking',
-    label: 'Паркинг',
+    labelKey: 'activity.categories.parking',
     icon: 'car-outline',
     color: '#6366F1',
   },
   {
     value: 'car_wash',
-    label: 'Автомивка',
+    labelKey: 'activity.categories.car_wash',
     icon: 'water-outline',
     color: '#0EA5E9',
   },
   {
     value: 'other',
-    label: 'Други',
+    labelKey: 'activity.categories.other',
     icon: 'ellipsis-horizontal-outline',
     color: '#94A3B8',
   },
 ];
 
 const PERIODS = [
-  { value: 'all', label: 'Всички периоди' },
-  { value: 'month', label: 'Този месец' },
-  { value: 'previous_month', label: 'Миналия месец' },
-  { value: 'year', label: 'Тази година' },
+  { value: 'all', labelKey: 'expenses.periods.all' },
+  { value: 'month', labelKey: 'expenses.periods.month' },
+  { value: 'previous_month', labelKey: 'expenses.periods.previousMonth' },
+  { value: 'year', labelKey: 'expenses.periods.year' },
 ];
-
-const FUEL_TYPES = {
-  petrol: {
-    label: 'Бензин',
-    unit: 'л',
-  },
-  diesel: {
-    label: 'Дизел',
-    unit: 'л',
-  },
-  lpg: {
-    label: 'Газ (LPG)',
-    unit: 'л',
-  },
-  cng: {
-    label: 'Метан (CNG)',
-    unit: 'кг',
-  },
-  electric: {
-    label: 'Електричество',
-    unit: 'kWh',
-  },
-};
 
 function getCategory(category) {
   return (
@@ -122,27 +111,8 @@ function getCategory(category) {
   );
 }
 
-function formatMoney(value) {
-  return new Intl.NumberFormat('bg-BG', {
-    style: 'currency',
-    currency: 'EUR',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(Number(value) || 0);
-}
-
-function formatNumber(value, digits = 2) {
-  return Number(value || 0).toLocaleString('bg-BG', {
-    maximumFractionDigits: digits,
-  });
-}
-
 function formatDate(value) {
-  if (!value) return '—';
-
-  const [year, month, day] = value.split('-');
-
-  return `${day}.${month}.${year}`;
+  return formatLocalizedDate(value) || '—';
 }
 
 function getMonthKey(date) {
@@ -184,12 +154,12 @@ function matchesPeriod(expenseDate, period) {
   return true;
 }
 
-function getExpenseTitle(expense) {
+function getExpenseTitle(expense, t) {
   if (expense.source === 'service') {
-    return expense.title || 'Сервизно обслужване';
+    return expense.title || t('expenses.serviceTitle');
   }
 
-  return getCategory(expense.category).label;
+  return t(getCategory(expense.category).labelKey);
 }
 
 function FilterSelector({
@@ -201,9 +171,19 @@ function FilterSelector({
   onToggle,
   onSelect,
 }) {
+  const { t } = useTranslation();
+
   const selectedOption = options.find(
     (option) => option.value === value
   );
+
+  function getOptionLabel(option) {
+    if (option?.labelKey) {
+      return t(option.labelKey);
+    }
+
+    return option?.label || t('expenses.select');
+  }
 
   return (
     <View style={styles.filterContainer}>
@@ -227,7 +207,7 @@ function FilterSelector({
             style={styles.filterValue}
             numberOfLines={1}
           >
-            {selectedOption?.label || 'Избери'}
+            {getOptionLabel(selectedOption)}
           </Text>
         </View>
 
@@ -264,7 +244,7 @@ function FilterSelector({
                       styles.selectedFilterOptionText,
                   ]}
                 >
-                  {option.label}
+                  {getOptionLabel(option)}
                 </Text>
 
                 {selected && (
@@ -284,6 +264,8 @@ function FilterSelector({
 }
 
 function ExpenseCard({ expense, onPress }) {
+  const { t } = useTranslation();
+
   const category = getCategory(expense.category);
   const vehicle = expense.vehicle;
 
@@ -291,10 +273,15 @@ function ExpenseCard({ expense, onPress }) {
 
   const Card = isService ? View : TouchableOpacity;
 
-  const fuel = FUEL_TYPES[expense.fuel_type] || {
-    label: expense.fuel_type,
-    unit: 'л',
-  };
+  const fuelLabel = getFuelLabel(
+    expense.fuel_type,
+    t
+  );
+
+  const fuelUnit = getFuelUnit(
+    expense.fuel_type,
+    t
+  );
 
   return (
     <Card
@@ -304,7 +291,7 @@ function ExpenseCard({ expense, onPress }) {
             onPress,
             activeOpacity: 0.8,
             accessibilityRole: 'button',
-            accessibilityLabel: getExpenseTitle(expense),
+            accessibilityLabel: getExpenseTitle(expense, t),
           }
         : {})}
     >
@@ -329,13 +316,13 @@ function ExpenseCard({ expense, onPress }) {
             style={styles.expenseTitle}
             numberOfLines={2}
           >
-            {getExpenseTitle(expense)}
+            {getExpenseTitle(expense, t)}
           </Text>
 
           <Text style={styles.vehicleName}>
             {vehicle
               ? `${vehicle.brand} ${vehicle.model}`
-              : 'Автомобил'}
+              : t('common.vehicle')}
           </Text>
 
           <Text style={styles.expenseDate}>
@@ -344,7 +331,7 @@ function ExpenseCard({ expense, onPress }) {
         </View>
 
         <Text style={styles.expenseAmount}>
-          {formatMoney(expense.amount)}
+          {formatCurrency(expense.amount)}
         </Text>
 
         {!isService && (
@@ -360,22 +347,22 @@ function ExpenseCard({ expense, onPress }) {
         <View style={styles.fuelInfo}>
           {expense.fuel_type && (
             <Text style={styles.fuelInfoText}>
-              {fuel.label}
+              {fuelLabel}
             </Text>
           )}
 
           {expense.liters != null && (
             <Text style={styles.fuelInfoText}>
-              {formatNumber(expense.liters, 3)} {fuel.unit}
+              {formatNumber(expense.liters || 0, 3)} {fuelUnit}
             </Text>
           )}
 
           {expense.price_per_liter != null && (
             <Text style={styles.fuelInfoText}>
               {formatNumber(
-                expense.price_per_liter,
+                expense.price_per_liter || 0,
                 3
-              )} €/{fuel.unit}
+              )} €/{fuelUnit}
             </Text>
           )}
 
@@ -389,7 +376,7 @@ function ExpenseCard({ expense, onPress }) {
                 />
 
                 <Text style={styles.fullTankText}>
-                  Пълен резервоар
+                  {t('expenses.fullTank')}
                 </Text>
               </View>
             )}
@@ -414,7 +401,7 @@ function ExpenseCard({ expense, onPress }) {
           />
 
           <Text style={styles.serviceBadgeText}>
-            От сервизната история
+            {t('expenses.fromServiceHistory')}
           </Text>
         </View>
       )}
@@ -423,6 +410,7 @@ function ExpenseCard({ expense, onPress }) {
 }
 
 export default function ExpensesScreen({ navigation }) {
+  const { t } = useTranslation();
   const { user } = useAuth();
 
   const [expenses, setExpenses] = useState([]);
@@ -488,14 +476,14 @@ export default function ExpensesScreen({ navigation }) {
         console.error('Load expenses error:', err);
 
         setError(
-          'Разходите не можаха да бъдат заредени.'
+          t('expenses.loadError')
         );
       } finally {
         setLoading(false);
         setRefreshing(false);
       }
     },
-    [user?.id]
+    [user?.id, t]
   );
 
   useFocusEffect(
@@ -508,7 +496,7 @@ export default function ExpensesScreen({ navigation }) {
     () => [
       {
         value: 'all',
-        label: 'Всички автомобили',
+        labelKey: 'expenses.allVehicles',
       },
       ...vehicles.map((vehicle) => ({
         value: vehicle.id,
@@ -536,7 +524,7 @@ export default function ExpensesScreen({ navigation }) {
   const categoryOptions = [
     {
       value: 'all',
-      label: 'Всички категории',
+      labelKey: 'expenses.allCategories',
     },
     ...CATEGORIES,
   ];
@@ -634,7 +622,7 @@ export default function ExpensesScreen({ navigation }) {
         />
 
         <Text style={styles.loadingText}>
-          Зареждане на разходите...
+          {t('expenses.loading')}
         </Text>
       </View>
     );
@@ -658,7 +646,7 @@ export default function ExpensesScreen({ navigation }) {
           onPress={() => loadData()}
         >
           <Text style={styles.primaryButtonText}>
-            Опитай отново
+            {t('common.retry')}
           </Text>
         </TouchableOpacity>
       </View>
@@ -682,11 +670,11 @@ export default function ExpensesScreen({ navigation }) {
       <View style={styles.header}>
         <View>
           <Text style={styles.subtitle}>
-            МОЯТ AUTOLOG
+            {t('dashboard.title')}
           </Text>
 
           <Text style={styles.title}>
-            Разходи
+            {t('navigation.expenses')}
           </Text>
         </View>
 
@@ -697,7 +685,7 @@ export default function ExpensesScreen({ navigation }) {
           }
           activeOpacity={0.8}
           accessibilityRole="button"
-          accessibilityLabel="Добави разход"
+          accessibilityLabel={t('expenses.addExpense')}
         >
           <Ionicons
             name="add-circle-outline"
@@ -706,7 +694,7 @@ export default function ExpensesScreen({ navigation }) {
           />
 
           <Text style={styles.addButtonText}>
-            Добави разход
+            {t('expenses.addExpense')}
           </Text>
         </TouchableOpacity>
       </View>
@@ -715,8 +703,8 @@ export default function ExpensesScreen({ navigation }) {
         <View style={styles.summaryHeader}>
           <Text style={styles.summaryLabel}>
             {hasFilters
-              ? 'ФИЛТРИРАНИ РАЗХОДИ'
-              : 'ОБЩО РАЗХОДИ'}
+              ? t('expenses.filteredTotal')
+              : t('expenses.total')}
           </Text>
 
           <Ionicons
@@ -727,7 +715,7 @@ export default function ExpensesScreen({ navigation }) {
         </View>
 
         <Text style={styles.totalAmount}>
-          {formatMoney(totalAmount)}
+          {formatCurrency(totalAmount)}
         </Text>
 
         <View style={styles.summaryDivider} />
@@ -735,11 +723,11 @@ export default function ExpensesScreen({ navigation }) {
         <View style={styles.summaryStats}>
           <View style={styles.summaryStat}>
             <Text style={styles.statLabel}>
-              Този месец
+              {t('expenses.periods.month')}
             </Text>
 
             <Text style={styles.statValue}>
-              {formatMoney(monthlyAmount)}
+              {formatCurrency(monthlyAmount)}
             </Text>
           </View>
 
@@ -747,11 +735,11 @@ export default function ExpensesScreen({ navigation }) {
 
           <View style={styles.summaryStat}>
             <Text style={styles.statLabel}>
-              Брой разходи
+              {t('expenses.count')}
             </Text>
 
             <Text style={styles.statValue}>
-              {filteredExpenses.length}
+              {formatNumber(filteredExpenses.length, 0)}
             </Text>
           </View>
         </View>
@@ -759,13 +747,13 @@ export default function ExpensesScreen({ navigation }) {
 
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>
-          Филтри
+          {t('expenses.filters')}
         </Text>
 
         {hasFilters && (
           <TouchableOpacity onPress={resetFilters}>
             <Text style={styles.resetText}>
-              Изчисти
+              {t('expenses.clear')}
             </Text>
           </TouchableOpacity>
         )}
@@ -773,7 +761,7 @@ export default function ExpensesScreen({ navigation }) {
 
       <FilterSelector
         icon="car-sport-outline"
-        label="Автомобил"
+        label={t('common.vehicle')}
         options={vehicleOptions}
         value={vehicleFilter}
         expanded={expandedFilter === 'vehicle'}
@@ -786,7 +774,7 @@ export default function ExpensesScreen({ navigation }) {
 
       <FilterSelector
         icon="calendar-outline"
-        label="Период"
+        label={t('expenses.period')}
         options={PERIODS}
         value={periodFilter}
         expanded={expandedFilter === 'period'}
@@ -799,7 +787,7 @@ export default function ExpensesScreen({ navigation }) {
 
       <FilterSelector
         icon="filter-outline"
-        label="Категория"
+        label={t('expenses.category')}
         options={categoryOptions}
         value={categoryFilter}
         expanded={expandedFilter === 'category'}
@@ -821,19 +809,18 @@ export default function ExpensesScreen({ navigation }) {
           />
 
           <Text style={styles.fuelHistoryNote}>
-            Статистика за цялата история на зарежданията,
-            независимо от избрания период и категория.
+            {t('expenses.fuelHistoryNote')}
           </Text>
         </View>
       )}
 
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>
-          Последни разходи
+          {t('expenses.recentExpenses')}
         </Text>
 
         <Text style={styles.countText}>
-          {filteredExpenses.length}
+          {formatNumber(filteredExpenses.length, 0)}
         </Text>
       </View>
 
@@ -849,14 +836,14 @@ export default function ExpensesScreen({ navigation }) {
 
           <Text style={styles.emptyTitle}>
             {hasFilters
-              ? 'Няма намерени разходи'
-              : 'Все още няма разходи'}
+              ? t('expenses.noMatchingExpenses')
+              : t('expenses.emptyTitle')}
           </Text>
 
           <Text style={styles.emptyDescription}>
             {hasFilters
-              ? 'Промени филтрите, за да видиш други разходи.'
-              : 'Тук ще виждаш разходите за гориво, обслужване и поддръжка на автомобилите.'}
+              ? t('expenses.noMatchingDescription')
+              : t('expenses.emptyDescription')}
           </Text>
 
           {hasFilters && (
@@ -865,7 +852,7 @@ export default function ExpensesScreen({ navigation }) {
               onPress={resetFilters}
             >
               <Text style={styles.primaryButtonText}>
-                Изчисти филтрите
+                {t('expenses.clearFilters')}
               </Text>
             </TouchableOpacity>
           )}
