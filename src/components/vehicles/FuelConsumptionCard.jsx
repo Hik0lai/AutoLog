@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { useFocusEffect } from '@react-navigation/native';
 
 import colors from '../../constants/colors';
@@ -16,6 +17,8 @@ import spacing from '../../constants/spacing';
 import typography from '../../constants/typography';
 
 import { useAuth } from '../../context/AuthContext';
+import { getAppLocale, formatMileage } from '../../utils/reminderUtils';
+import { getFuelLabel, normalizeFuelType } from '../../utils/vehicleUtils';
 
 import {
   getVehicleExpenses,
@@ -26,7 +29,7 @@ import {
 } from '../../utils/fuelConsumptionUtils';
 
 function formatNumber(value, decimals = 2) {
-  return Number(value).toLocaleString('bg-BG', {
+  return Number(value).toLocaleString(getAppLocale(), {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   });
@@ -52,6 +55,10 @@ function StatRow({ label, value, isLast }) {
 }
 
 function FuelCard({ consumption }) {
+  const { t } = useTranslation();
+  const unitKey = consumption.fuelType === 'cng' ? 'kg' : 'liter';
+  const unit = t('fuelConsumption.units.' + unitKey);
+  const consumptionUnit = t('fuelConsumption.units.' + unitKey + 'Per100Km');
   return (
     <View style={styles.card}>
       <View style={styles.cardHeader}>
@@ -64,12 +71,12 @@ function FuelCard({ consumption }) {
         </View>
 
         <Text style={styles.fuelTitle}>
-          {consumption.fuelLabel}
+          {getFuelLabel(consumption.fuelType, t)}
         </Text>
       </View>
 
       <Text style={styles.averageLabel}>
-        Среден разход
+        {t('fuelConsumption.average')}
       </Text>
 
       <View style={styles.averageContainer}>
@@ -80,42 +87,39 @@ function FuelCard({ consumption }) {
         </Text>
 
         <Text style={styles.averageUnit}>
-          {consumption.consumptionUnit}
+          {consumptionUnit}
         </Text>
       </View>
 
       <View style={styles.statistics}>
         <StatRow
-          label="Последен измерен разход"
+          label={t('fuelConsumption.latest')}
           value={
             `${formatNumber(
               consumption.latestConsumption
-            )} ${consumption.consumptionUnit}`
+            )} ${consumptionUnit}`
           }
         />
 
         <StatRow
-          label="Изминато разстояние"
+          label={t('fuelConsumption.distance')}
           value={
-            `${formatNumber(
-              consumption.totalDistance,
-              0
-            )} км`
+            formatMileage(consumption.totalDistance)
           }
         />
 
         <StatRow
-          label="Изразходвано гориво"
+          label={t('fuelConsumption.quantity')}
           value={
             `${formatNumber(
               consumption.totalQuantity
-            )} ${consumption.unit}`
+            )} ${unit}`
           }
         />
 
         <StatRow
-          label="Завършени интервали"
-          value={consumption.intervalCount}
+          label={t('fuelConsumption.intervals')}
+          value={formatNumber(consumption.intervalCount, 0)}
           isLast
         />
       </View>
@@ -129,19 +133,23 @@ export default function FuelConsumptionCard({
   additionalFuel,
 }) {
   const { user } = useAuth();
+  const { t } = useTranslation();
 
   const [consumptions, setConsumptions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
 
-  const isElectric = primaryFuel === 'electric';
+  const normalizedPrimaryFuel = normalizeFuelType(primaryFuel);
+  const normalizedAdditionalFuel = normalizeFuelType(additionalFuel);
+
+  const isElectric = normalizedPrimaryFuel === 'electric';
 
   const isMultiFuel =
-    primaryFuel === 'hybrid' ||
+    normalizedPrimaryFuel === 'hybrid' ||
     Boolean(
-      additionalFuel &&
-      additionalFuel !== 'none'
+      normalizedAdditionalFuel &&
+      normalizedAdditionalFuel !== 'none'
     );
 
   useFocusEffect(
@@ -206,7 +214,7 @@ export default function FuelConsumptionCard({
   return (
     <View style={styles.container}>
       <Text style={styles.sectionTitle}>
-        Разход на гориво
+        {t('fuelConsumption.title')}
       </Text>
 
       {isElectric ? (
@@ -219,12 +227,11 @@ export default function FuelConsumptionCard({
 
           <View style={styles.infoContent}>
             <Text style={styles.infoTitle}>
-              Електрически автомобил
+              {t('fuelConsumption.electricTitle')}
             </Text>
 
             <Text style={styles.infoDescription}>
-              Изчисляването на средния разход на
-              електроенергия все още не се поддържа.
+              {t('fuelConsumption.electricDescription')}
             </Text>
           </View>
         </View>
@@ -237,11 +244,11 @@ export default function FuelConsumptionCard({
 
           <View style={styles.infoContent}>
             <Text style={styles.infoTitle}>
-              Зареждане...
+              {t('common.loading')}
             </Text>
 
             <Text style={styles.infoDescription}>
-              Изчисляване на средния разход.
+              {t('fuelConsumption.calculating')}
             </Text>
           </View>
         </View>
@@ -261,11 +268,11 @@ export default function FuelConsumptionCard({
 
           <View style={styles.infoContent}>
             <Text style={styles.infoTitle}>
-              Неуспешно зареждане
+              {t('common.loadError')}
             </Text>
 
             <Text style={styles.infoDescription}>
-              Натисни, за да опиташ отново.
+              {t('common.tapToRetry')}
             </Text>
           </View>
 
@@ -287,14 +294,11 @@ export default function FuelConsumptionCard({
 
           <View style={styles.infoContent}>
             <Text style={styles.infoTitle}>
-              Недостатъчно данни
+              {t('fuelConsumption.emptyTitle')}
             </Text>
 
             <Text style={styles.infoDescription}>
-              Добави поне две пълни зареждания
-              от един и същ вид гориво с валиден
-              километраж, за да изчислим средния
-              разход.
+              {t('fuelConsumption.emptyDescription')}
             </Text>
           </View>
         </View>
@@ -317,10 +321,7 @@ export default function FuelConsumptionCard({
             />
 
             <Text style={styles.noteText}>
-              Разходът е изчислен по метода
-              „пълен до пълен резервоар“.
-              Включени са само завършените
-              интервали.
+              {t('fuelConsumption.methodNote')}
             </Text>
           </View>
 
@@ -334,10 +335,7 @@ export default function FuelConsumptionCard({
               />
 
               <Text style={styles.noteText}>
-                При използване на повече от един
-                вид гориво стойностите са
-                ориентировъчни, тъй като
-                километражът е общ.
+                {t('fuelConsumption.multiFuelNote')}
               </Text>
             </View>
           )}

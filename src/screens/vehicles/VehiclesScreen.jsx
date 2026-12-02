@@ -1,4 +1,3 @@
-
 import { useCallback, useState } from 'react';
 import {
   View,
@@ -12,15 +11,20 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
+import { useTranslation } from 'react-i18next';
 
 import colors from '../../constants/colors';
 import spacing from '../../constants/spacing';
 import typography from '../../constants/typography';
 import { useAuth } from '../../context/AuthContext';
 import { getVehicles } from '../../services/vehicleService';
+import { formatMileage } from '../../utils/reminderUtils';
+import { getFuelLabel, normalizeFuelType } from '../../utils/vehicleUtils';
+
 
 export default function VehiclesScreen({ navigation }) {
   const { user } = useAuth();
+  const { t } = useTranslation();
 
   const [vehicles, setVehicles] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -43,19 +47,18 @@ export default function VehiclesScreen({ navigation }) {
       const data = await getVehicles(user.id);
       setVehicles(data || []);
     } catch (error) {
-      console.error('Грешка при зареждане на автомобилите:', error);
+      console.error('Error loading vehicles:', error);
 
       Alert.alert(
-        'Грешка',
-        'Автомобилите не могат да бъдат заредени. Опитай отново.'
+        t('common.error'),
+        t('garage.loadError')
       );
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [user?.id]);
+  }, [user?.id, t]);
 
-  // Зареждаме автомобилите при отваряне на гаража
   useFocusEffect(
     useCallback(() => {
       loadVehicles();
@@ -67,14 +70,14 @@ export default function VehiclesScreen({ navigation }) {
   };
 
   const renderVehicle = (vehicle) => (
-   <TouchableOpacity
-  key={vehicle.id}
-  style={styles.vehicleCard}
-  activeOpacity={0.85}
-  onPress={() =>
-    navigation.navigate('VehicleDetails', { vehicle })
-  }
->
+    <TouchableOpacity
+      key={vehicle.id}
+      style={styles.vehicleCard}
+      activeOpacity={0.85}
+      onPress={() =>
+        navigation.navigate('VehicleDetails', { vehicle })
+      }
+    >
       <View style={styles.vehicleIcon}>
         <Ionicons
           name="car-sport-outline"
@@ -89,7 +92,9 @@ export default function VehiclesScreen({ navigation }) {
         </Text>
 
         <Text style={styles.vehicleYear}>
-          {vehicle.year || 'Година не е посочена'}
+          {vehicle.year
+            ? t('common.yearValue', { year: vehicle.year })
+            : t('garage.yearNotSpecified')}
         </Text>
 
         <View style={styles.vehicleDetails}>
@@ -99,6 +104,7 @@ export default function VehiclesScreen({ navigation }) {
               size={15}
               color={colors.textSecondary}
             />
+
             <Text style={styles.detailText}>
               {vehicle.registration_number}
             </Text>
@@ -110,23 +116,24 @@ export default function VehiclesScreen({ navigation }) {
               size={15}
               color={colors.textSecondary}
             />
+
             <Text style={styles.detailText}>
-              {Number(vehicle.mileage || 0).toLocaleString('bg-BG')} км
+              {formatMileage(vehicle.mileage || 0)}
             </Text>
           </View>
         </View>
 
         <Text style={styles.fuelText}>
-          Гориво: {vehicle.primary_fuel || 'Не е посочено'}
+          {t('garage.fuel')}: {getFuelLabel(vehicle.primary_fuel, t)}
           {vehicle.additional_fuel &&
-          vehicle.additional_fuel !== 'none'
-            ? ` + ${vehicle.additional_fuel}`
+          normalizeFuelType(vehicle.additional_fuel) !== 'none'
+            ? ` + ${getFuelLabel(vehicle.additional_fuel, t)}`
             : ''}
         </Text>
 
         {vehicle.engine ? (
           <Text style={styles.engineText}>
-            Двигател: {vehicle.engine}
+            {t('garage.engine')}: {vehicle.engine}
           </Text>
         ) : null}
       </View>
@@ -155,8 +162,13 @@ export default function VehiclesScreen({ navigation }) {
     >
       <View style={styles.header}>
         <View>
-          <Text style={styles.subtitle}>МОЯТ AUTOLOG</Text>
-          <Text style={styles.title}>Моят гараж</Text>
+          <Text style={styles.subtitle}>
+            {t('dashboard.title').toUpperCase()}
+          </Text>
+
+          <Text style={styles.title}>
+            {t('dashboard.garage')}
+          </Text>
         </View>
 
         <View style={styles.countBadge}>
@@ -165,12 +177,15 @@ export default function VehiclesScreen({ navigation }) {
             size={18}
             color={colors.primary}
           />
-          <Text style={styles.countText}>{vehicles.length}</Text>
+
+          <Text style={styles.countText}>
+            {vehicles.length}
+          </Text>
         </View>
       </View>
 
       <Text style={styles.description}>
-        Всички твои автомобили на едно място.
+        {t('garage.description')}
       </Text>
 
       {loading ? (
@@ -179,8 +194,9 @@ export default function VehiclesScreen({ navigation }) {
             size="large"
             color={colors.primary}
           />
+
           <Text style={styles.loadingText}>
-            Зареждане на автомобилите...
+            {t('dashboard.loadingVehicles')}
           </Text>
         </View>
       ) : vehicles.length === 0 ? (
@@ -194,12 +210,11 @@ export default function VehiclesScreen({ navigation }) {
           </View>
 
           <Text style={styles.emptyTitle}>
-            Гаражът ти е празен
+            {t('garage.emptyTitle')}
           </Text>
 
           <Text style={styles.emptyDescription}>
-            Добави първия си автомобил, за да следиш неговото
-            обслужване, разходи и предстоящи напомняния.
+            {t('garage.emptyDescription')}
           </Text>
 
           <TouchableOpacity
@@ -207,9 +222,14 @@ export default function VehiclesScreen({ navigation }) {
             onPress={() => navigation.navigate('VehicleForm')}
             activeOpacity={0.8}
           >
-            <Ionicons name="add" size={22} color={colors.background} />
+            <Ionicons
+              name="add"
+              size={22}
+              color={colors.background}
+            />
+
             <Text style={styles.addButtonText}>
-              Добави автомобил
+              {t('dashboard.addVehicle')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -227,8 +247,9 @@ export default function VehiclesScreen({ navigation }) {
               size={22}
               color={colors.primary}
             />
+
             <Text style={styles.addAnotherText}>
-              Добави още автомобили
+              {t('garage.addAnotherVehicle')}
             </Text>
           </TouchableOpacity>
         </View>

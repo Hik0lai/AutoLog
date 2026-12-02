@@ -13,6 +13,7 @@ import {
 
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 
 import colors from '../../constants/colors';
 import spacing from '../../constants/spacing';
@@ -28,10 +29,13 @@ import {
 
 import CustomAlert from '../../components/common/CustomAlert';
 import FuelConsumptionCard from '../../components/vehicles/FuelConsumptionCard';
+import { formatMileage } from '../../utils/reminderUtils';
+import { getFuelLabel } from '../../utils/vehicleUtils';
 
 export default function VehicleDetailsScreen({ route, navigation }) {
   const initialVehicle = route.params?.vehicle;
   const { user } = useAuth();
+  const { t } = useTranslation();
 
   const [vehicle, setVehicle] = useState(initialVehicle || null);
 
@@ -169,36 +173,20 @@ export default function VehicleDetailsScreen({ route, navigation }) {
 
       setDeleteError(
         error.message ||
-          'Неуспешно изтриване на автомобила.'
+          t('vehicleDetails.deleteErrorMessage')
       );
     } finally {
       setDeleting(false);
     }
   };
 
-  const formatMileage = (mileage) =>
-    `${Number(mileage || 0).toLocaleString('bg-BG')} км`;
 
-  const fuelLabels = {
-    petrol: 'Бензин',
-    diesel: 'Дизел',
-    electric: 'Електричество',
-    hybrid: 'Хибрид',
-    lpg: 'Газ (LPG)',
-    cng: 'Метан (CNG)',
-    none: 'Няма',
-  };
-
-  const getFuelLabel = (fuel) =>
-    fuelLabels[fuel?.toLowerCase()] ||
-    fuel ||
-    'Не е посочено';
 
   if (!vehicle) {
     return (
       <View style={styles.container}>
         <Text style={styles.errorText}>
-          Информацията за автомобила не е намерена.
+          {t('vehicleDetails.notFound')}
         </Text>
 
         <TouchableOpacity
@@ -206,7 +194,7 @@ export default function VehicleDetailsScreen({ route, navigation }) {
           onPress={() => navigation.goBack()}
         >
           <Text style={styles.backButtonText}>
-            Назад
+            {t('common.back')}
           </Text>
         </TouchableOpacity>
       </View>
@@ -236,7 +224,7 @@ export default function VehicleDetailsScreen({ route, navigation }) {
           </TouchableOpacity>
 
           <Text style={styles.headerTitle}>
-            Автомобил
+            {t('common.vehicle')}
           </Text>
 
           <View style={styles.headerSpacer} />
@@ -271,7 +259,7 @@ export default function VehicleDetailsScreen({ route, navigation }) {
           </Text>
 
           <Text style={styles.year}>
-            {vehicle.year || 'Година не е посочена'}
+            {vehicle.year || t('garage.yearNotSpecified')}
           </Text>
 
           <View style={styles.registrationBadge}>
@@ -307,7 +295,7 @@ export default function VehicleDetailsScreen({ route, navigation }) {
 
           <View>
             <Text style={styles.sectionLabel}>
-              ТЕКУЩ ПРОБЕГ
+              {t('vehicleDetails.currentMileage')}
             </Text>
 
             <Text style={styles.mileageValue}>
@@ -318,31 +306,31 @@ export default function VehicleDetailsScreen({ route, navigation }) {
 
         {/* Basic information */}
         <Text style={styles.sectionTitle}>
-          Основна информация
+          {t('vehicleForm.basicInformation')}
         </Text>
 
         <View style={styles.infoCard}>
           <InfoRow
             icon="calendar-outline"
-            label="Година"
+            label={t('vehicleForm.year')}
             value={vehicle.year}
           />
 
           <InfoRow
             icon="card-outline"
-            label="Регистрационен номер"
+            label={t('vehicleForm.registrationNumber')}
             value={vehicle.registration_number}
           />
 
           <InfoRow
             icon="barcode-outline"
             label="VIN"
-            value={vehicle.vin || 'Не е посочен'}
+            value={vehicle.vin || t('garage.notSpecified')}
           />
 
           <InfoRow
             icon="speedometer-outline"
-            label="Пробег"
+            label={t('vehicleDetails.mileage')}
             value={formatMileage(vehicle.mileage)}
             isLast
           />
@@ -350,26 +338,26 @@ export default function VehicleDetailsScreen({ route, navigation }) {
 
         {/* Engine and fuel */}
         <Text style={styles.sectionTitle}>
-          Двигател и гориво
+          {t('vehicleDetails.engineAndFuel')}
         </Text>
 
         <View style={styles.infoCard}>
           <InfoRow
             icon="hardware-chip-outline"
-            label="Двигател"
-            value={vehicle.engine || 'Не е посочен'}
+            label={t('garage.engine')}
+            value={vehicle.engine || t('garage.notSpecified')}
           />
 
           <InfoRow
             icon="flame-outline"
-            label="Основно гориво"
-            value={getFuelLabel(vehicle.primary_fuel)}
+            label={t('vehicleDetails.primaryFuel')}
+            value={getFuelLabel(vehicle.primary_fuel, t)}
           />
 
           <InfoRow
             icon="water-outline"
-            label="Допълнително гориво"
-            value={getFuelLabel(vehicle.additional_fuel)}
+            label={t('vehicleDetails.additionalFuel')}
+            value={getFuelLabel(vehicle.additional_fuel, t)}
             isLast
           />
         </View>
@@ -383,7 +371,7 @@ export default function VehicleDetailsScreen({ route, navigation }) {
 
         {/* Vehicle management */}
         <Text style={styles.sectionTitle}>
-          Управление на автомобила
+          {t('vehicleDetails.management')}
         </Text>
 
         <TouchableOpacity
@@ -399,7 +387,7 @@ export default function VehicleDetailsScreen({ route, navigation }) {
           />
 
           <Text style={styles.editButtonText}>
-            Редактирай автомобила
+            {t('vehicleDetails.editVehicle')}
           </Text>
         </TouchableOpacity>
 
@@ -427,14 +415,14 @@ export default function VehicleDetailsScreen({ route, navigation }) {
 
           <Text style={styles.deleteButtonText}>
             {deleting
-              ? 'Изтриване...'
-              : 'Изтрий автомобила'}
+              ? t('vehicleDetails.deleting')
+              : t('vehicleDetails.deleteVehicle')}
           </Text>
         </TouchableOpacity>
 
         {/* Service history */}
         <Text style={styles.sectionTitle}>
-          Сервизна история
+          {t('vehicleDetails.serviceHistory')}
         </Text>
 
         <TouchableOpacity
@@ -453,11 +441,11 @@ export default function VehicleDetailsScreen({ route, navigation }) {
 
           <View style={styles.serviceContent}>
             <Text style={styles.serviceTitle}>
-              Обслужвания и ремонти
+              {t('vehicleDetails.servicesAndRepairs')}
             </Text>
 
             <Text style={styles.serviceDescription}>
-              Преглед и добавяне на сервизни записи
+              {t('vehicleDetails.serviceDescription')}
             </Text>
           </View>
 
@@ -472,18 +460,15 @@ export default function VehicleDetailsScreen({ route, navigation }) {
       {/* Delete confirmation */}
       <CustomAlert
         visible={deleteAlertVisible}
-        title="Изтриване на автомобил"
-        message={
-          `Сигурен ли си, че искаш да изтриеш ` +
-          `${vehicle.brand} ${vehicle.model} ` +
-          `(${vehicle.registration_number})?\n\n` +
-          'Всички сервизни записи за този автомобил ' +
-          'също ще бъдат изтрити завинаги.\n\n' +
-          'Това действие е необратимо.'
-        }
-        type="warning"
-        confirmText={deleting ? 'Изтриване...' : 'Изтрий'}
-        cancelText="Отказ"
+        title={t('vehicleDetails.deleteTitle')}
+        message={t('vehicleDetails.deleteConfirmation', {
+          brand: vehicle.brand,
+          model: vehicle.model,
+          registration: vehicle.registration_number,
+        })}
+type="warning"
+        confirmText={deleting ? t('vehicleDetails.deleting') : t('common.delete')}
+        cancelText={t('common.cancel')}
         onConfirm={handleDelete}
         onCancel={() => {
           if (!deleting) {
@@ -495,10 +480,10 @@ export default function VehicleDetailsScreen({ route, navigation }) {
       {/* Error message */}
       <CustomAlert
         visible={Boolean(deleteError)}
-        title="Грешка при изтриване"
+        title={t('vehicleDetails.deleteError')}
         message={deleteError}
         type="error"
-        confirmText="Разбрах"
+        confirmText={t('common.understood')}
         onConfirm={() => setDeleteError('')}
       />
     </>
@@ -506,6 +491,7 @@ export default function VehicleDetailsScreen({ route, navigation }) {
 }
 
 function InfoRow({ icon, label, value, isLast }) {
+  const { t } = useTranslation();
   return (
     <View
       style={[
@@ -531,7 +517,7 @@ function InfoRow({ icon, label, value, isLast }) {
           value !== undefined &&
           value !== ''
             ? String(value)
-            : 'Не е посочено'}
+            : t('garage.notSpecified')}
         </Text>
       </View>
     </View>

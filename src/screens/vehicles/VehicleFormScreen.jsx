@@ -16,6 +16,7 @@ import {
 
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 
 import colors from '../../constants/colors';
 import spacing from '../../constants/spacing';
@@ -39,6 +40,14 @@ const primaryFuelTypes = [
   'Електрически',
 ];
 
+
+const primaryFuelTranslationKeys = {
+  'Бензин': 'petrol',
+  'Дизел': 'diesel',
+  'Хибрид': 'hybrid',
+  'Електрически': 'electric',
+};
+
 const additionalFuelTypes = [
   { label: 'Няма', value: 'none' },
   { label: 'LPG - пропан-бутан', value: 'lpg' },
@@ -47,6 +56,7 @@ const additionalFuelTypes = [
 
 export default function VehicleFormScreen({ route, navigation }) {
   const { user } = useAuth();
+  const { t } = useTranslation();
 
   const vehicle = route.params?.vehicle;
   const isEditing = Boolean(vehicle?.id);
@@ -78,7 +88,7 @@ export default function VehicleFormScreen({ route, navigation }) {
     title: '',
     message: '',
     type: 'info',
-    confirmText: 'Разбрах',
+    confirmText: t('common.understood'),
     onConfirm: null,
   });
 
@@ -145,7 +155,7 @@ export default function VehicleFormScreen({ route, navigation }) {
     title,
     message,
     type = 'info',
-    confirmText = 'Разбрах',
+    confirmText = t('common.understood'),
     onConfirm,
   }) => {
     setAlert({
@@ -167,9 +177,9 @@ export default function VehicleFormScreen({ route, navigation }) {
 
       if (!permission.granted) {
         showAlert({
-          title: 'Необходим достъп',
+          title: t('vehicleForm.permissionRequired'),
           message:
-            'Разреши достъп до галерията, за да избереш снимка.',
+            t('vehicleForm.galleryPermission'),
           type: 'warning',
         });
         return;
@@ -188,7 +198,7 @@ export default function VehicleFormScreen({ route, navigation }) {
 
         if (!asset.base64) {
           throw new Error(
-            'Неуспешно прочитане на снимката. Опитай отново.'
+            t('vehicleForm.imageReadError')
           );
         }
 
@@ -198,7 +208,7 @@ export default function VehicleFormScreen({ route, navigation }) {
       }
     } catch (error) {
       showAlert({
-        title: 'Грешка',
+        title: t('common.error'),
         message: error.message,
         type: 'error',
       });
@@ -216,38 +226,38 @@ export default function VehicleFormScreen({ route, navigation }) {
     const currentYear = new Date().getFullYear();
 
     if (!form.brand.trim()) {
-      newErrors.brand = 'Въведи марка.';
+      newErrors.brand = t('vehicleForm.validation.brandRequired');
     }
 
     if (!form.model.trim()) {
-      newErrors.model = 'Въведи модел.';
+      newErrors.model = t('vehicleForm.validation.modelRequired');
     }
 
     const year = Number(form.year);
 
     if (!form.year.trim()) {
-      newErrors.year = 'Въведи година.';
+      newErrors.year = t('vehicleForm.validation.yearRequired');
     } else if (
       !Number.isInteger(year) ||
       year < 1900 ||
       year > currentYear + 1
     ) {
-      newErrors.year = 'Въведи валидна година.';
+      newErrors.year = t('vehicleForm.validation.invalidYear');
     }
 
     if (!form.registrationNumber.trim()) {
       newErrors.registrationNumber =
-        'Въведи регистрационен номер.';
+        t('vehicleForm.validation.registrationRequired');
     }
 
     if (!form.mileage.trim()) {
-      newErrors.mileage = 'Въведи текущ километраж.';
+      newErrors.mileage = t('vehicleForm.validation.mileageRequired');
     } else if (
       !Number.isInteger(Number(form.mileage)) ||
       Number(form.mileage) < 0
     ) {
       newErrors.mileage =
-        'Километражът трябва да е цяло положително число.';
+        t('vehicleForm.validation.invalidMileage');
     }
 
     setErrors(newErrors);
@@ -260,8 +270,8 @@ export default function VehicleFormScreen({ route, navigation }) {
 
     if (!validateForm()) {
       showAlert({
-        title: 'Невалидни данни',
-        message: 'Моля, провери задължителните полета.',
+        title: t('vehicleForm.invalidData'),
+        message: t('vehicleForm.checkRequiredFields'),
         type: 'warning',
       });
       return;
@@ -269,8 +279,8 @@ export default function VehicleFormScreen({ route, navigation }) {
 
     if (!user) {
       showAlert({
-        title: 'Няма активна сесия',
-        message: 'Моля, влез отново в профила си.',
+        title: t('vehicleForm.noSession'),
+        message: t('vehicleForm.loginAgain'),
         type: 'error',
       });
       return;
@@ -309,11 +319,11 @@ export default function VehicleFormScreen({ route, navigation }) {
         );
 
         showAlert({
-          title: 'Успешна редакция',
+          title: t('vehicleForm.updateSuccess'),
           message:
-            'Промените по автомобила бяха запазени успешно.',
+            t('vehicleForm.updateSuccessMessage'),
           type: 'success',
-          confirmText: 'Към автомобила',
+          confirmText: t('vehicleForm.backToVehicle'),
           onConfirm: () => {
             hideAlert();
             navigation.goBack();
@@ -323,11 +333,11 @@ export default function VehicleFormScreen({ route, navigation }) {
         await createVehicle(vehicleData, user.id);
 
         showAlert({
-          title: 'Успешно добавяне',
+          title: t('vehicleForm.createSuccess'),
           message:
-            'Автомобилът беше добавен в твоя гараж.',
+            t('vehicleForm.createSuccessMessage'),
           type: 'success',
-          confirmText: 'Към гаража',
+          confirmText: t('vehicleForm.backToGarage'),
           onConfirm: () => {
             hideAlert();
             navigation.goBack();
@@ -336,15 +346,15 @@ export default function VehicleFormScreen({ route, navigation }) {
       }
     } catch (error) {
       let message =
-        error.message || 'Възникна грешка при записване.';
+        error.message || t('vehicleForm.saveErrorMessage');
 
       if (error.code === '23505') {
         message =
-          'Автомобил с този регистрационен номер или VIN вече съществува.';
+          t('vehicleForm.duplicateVehicle');
       }
 
       showAlert({
-        title: 'Грешка при записване',
+        title: t('vehicleForm.saveError'),
         message,
         type: 'error',
       });
@@ -414,20 +424,20 @@ export default function VehicleFormScreen({ route, navigation }) {
           <View style={styles.headerTextContainer}>
             <Text style={styles.headerTitle}>
               {isEditing
-                ? 'Редактиране на автомобил'
-                : 'Нов автомобил'}
+                ? t('vehicleForm.editTitle')
+                : t('vehicleForm.createTitle')}
             </Text>
 
             <Text style={styles.headerSubtitle}>
               {isEditing
-                ? 'Промени данните на автомобила'
-                : 'Добави автомобил в своя гараж'}
+                ? t('vehicleForm.editSubtitle')
+                : t('vehicleForm.createSubtitle')}
             </Text>
           </View>
         </View>
 
         <Text style={styles.sectionTitle}>
-          Снимка на автомобила
+          {t('vehicleForm.vehicleImage')}
         </Text>
 
         <TouchableOpacity
@@ -455,11 +465,11 @@ export default function VehicleFormScreen({ route, navigation }) {
               />
 
               <Text style={styles.imageTitle}>
-                Добави снимка на автомобила
+                {t('vehicleForm.imageTitle')}
               </Text>
 
               <Text style={styles.imageSubtitle}>
-                Избери изображение от галерията
+                {t('vehicleForm.imageSubtitle')}
               </Text>
             </View>
           )}
@@ -472,7 +482,7 @@ export default function VehicleFormScreen({ route, navigation }) {
             />
 
             <Text style={styles.imageButtonText}>
-              {imageUri ? 'Смени снимката' : 'Добави снимка'}
+              {imageUri ? t('vehicleForm.changeImage') : t('vehicleForm.addImage')}
             </Text>
           </View>
         </TouchableOpacity>
@@ -490,33 +500,33 @@ export default function VehicleFormScreen({ route, navigation }) {
             />
 
             <Text style={styles.removeImageText}>
-              Премахни снимката
+              {t('vehicleForm.removeImage')}
             </Text>
           </TouchableOpacity>
         ) : null}
 
         <Text style={styles.sectionTitle}>
-          Основна информация
+          {t('vehicleForm.basicInformation')}
         </Text>
 
-        {renderInput('Марка', 'brand', 'Например Audi', {
+        {renderInput(t('vehicleForm.brand'), 'brand', t('vehicleForm.placeholders.brand'), {
           required: true,
         })}
 
-        {renderInput('Модел', 'model', 'Например A4', {
+        {renderInput(t('vehicleForm.model'), 'model', t('vehicleForm.placeholders.model'), {
           required: true,
         })}
 
-        {renderInput('Година', 'year', 'Например 2005', {
+        {renderInput(t('vehicleForm.year'), 'year', t('vehicleForm.placeholders.year'), {
           required: true,
           keyboardType: 'numeric',
           maxLength: 4,
         })}
 
         {renderInput(
-          'Регистрационен номер',
+          t('vehicleForm.registrationNumber'),
           'registrationNumber',
-          'Например CB1234AB',
+          t('vehicleForm.placeholders.registrationNumber'),
           {
             required: true,
             autoCapitalize: 'characters',
@@ -525,9 +535,9 @@ export default function VehicleFormScreen({ route, navigation }) {
         )}
 
         {renderInput(
-          'VIN номер',
+          t('vehicleForm.vin'),
           'vin',
-          '17 символа (незадължително)',
+          t('vehicleForm.placeholders.vin'),
           {
             autoCapitalize: 'characters',
             maxLength: 17,
@@ -535,12 +545,12 @@ export default function VehicleFormScreen({ route, navigation }) {
         )}
 
         <Text style={styles.sectionTitle}>
-          Технически данни
+          {t('vehicleForm.technicalInformation')}
         </Text>
 
         <View style={styles.inputGroup}>
           <Text style={styles.label}>
-            Основно гориво *
+            {t('vehicleForm.primaryFuelRequired')}
           </Text>
 
           <View style={styles.fuelContainer}>
@@ -562,7 +572,7 @@ export default function VehicleFormScreen({ route, navigation }) {
                       styles.fuelTextSelected,
                   ]}
                 >
-                  {type}
+                  {t(`fuelTypes.${primaryFuelTranslationKeys[type]}`, { defaultValue: type })}
                 </Text>
               </TouchableOpacity>
             ))}
@@ -571,7 +581,7 @@ export default function VehicleFormScreen({ route, navigation }) {
 
         <View style={styles.inputGroup}>
           <Text style={styles.label}>
-            Допълнителна горивна система
+            {t('vehicleForm.additionalFuel')}
           </Text>
 
           <View style={styles.fuelContainer}>
@@ -595,7 +605,7 @@ export default function VehicleFormScreen({ route, navigation }) {
                       styles.fuelTextSelected,
                   ]}
                 >
-                  {option.label}
+                  {t(`fuelTypes.${option.value}`, { defaultValue: option.label })}
                 </Text>
               </TouchableOpacity>
             ))}
@@ -603,15 +613,15 @@ export default function VehicleFormScreen({ route, navigation }) {
         </View>
 
         {renderInput(
-          'Двигател',
+          t('garage.engine'),
           'engine',
-          'Например 2.0 TDI (незадължително)'
+          t('vehicleForm.placeholders.engine')
         )}
 
         {renderInput(
-          'Текущ километраж',
+          t('vehicleForm.mileage'),
           'mileage',
-          'Например 245000',
+          t('vehicleForm.placeholders.mileage'),
           {
             required: true,
             keyboardType: 'numeric',
@@ -619,7 +629,7 @@ export default function VehicleFormScreen({ route, navigation }) {
         )}
 
         <Text style={styles.requiredInfo}>
-          * Задължителни полета
+          {t('vehicleForm.requiredFields')}
         </Text>
 
         <TouchableOpacity
@@ -643,8 +653,8 @@ export default function VehicleFormScreen({ route, navigation }) {
 
               <Text style={styles.saveButtonText}>
                 {isEditing
-                  ? 'Запази промените'
-                  : 'Запази автомобила'}
+                  ? t('vehicleForm.saveChanges')
+                  : t('vehicleForm.saveVehicle')}
               </Text>
             </>
           )}
