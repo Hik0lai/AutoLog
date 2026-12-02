@@ -1,5 +1,6 @@
 
 import { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import {
   View,
@@ -28,16 +29,18 @@ import {
   sortRemindersByPriority,
   formatDate,
   formatMileage,
+  getAppLocale,
 } from '../utils/reminderUtils';
 
 const filters = [
-  { label: 'Активни', value: 'active' },
-  { label: 'Изпълнени', value: 'completed' },
-  { label: 'Всички', value: 'all' },
+  { labelKey: 'reminders.active', value: 'active' },
+  { labelKey: 'reminders.completed', value: 'completed' },
+  { labelKey: 'reminders.all', value: 'all' },
 ];
 
 export default function RemindersScreen({ navigation }) {
   const { user } = useAuth();
+  const { t } = useTranslation();
 
   const [reminders, setReminders] = useState([]);
   const [filter, setFilter] = useState('active');
@@ -74,14 +77,14 @@ export default function RemindersScreen({ navigation }) {
         );
 
         setError(
-          'Напомнянията не могат да бъдат заредени.'
+          t('reminders.loadError')
         );
       } finally {
         setLoading(false);
         setRefreshing(false);
       }
     },
-    [user?.id]
+    [user?.id, t]
   );
 
   useFocusEffect(
@@ -150,11 +153,11 @@ export default function RemindersScreen({ navigation }) {
       <View style={styles.header}>
         <View style={styles.headerText}>
           <Text style={styles.subtitle}>
-            МОЯТ AUTOLOG
+            {t('dashboard.title')}
           </Text>
 
           <Text style={styles.title}>
-            Напомняния
+            {t('navigation.reminders')}
           </Text>
         </View>
 
@@ -170,19 +173,19 @@ export default function RemindersScreen({ navigation }) {
       {/* Statistics */}
       <View style={styles.statsContainer}>
         <StatCard
-          label="Активни"
+          label={t('reminders.active')}
           value={activeReminders.length}
           color={colors.primary}
         />
 
         <StatCard
-          label="Предстоящи"
+          label={t('reminders.upcoming')}
           value={upcomingCount}
           color={statusColors.upcoming}
         />
 
         <StatCard
-          label="Просрочени"
+          label={t('reminders.overdue')}
           value={overdueCount}
           color={statusColors.overdue}
         />
@@ -201,7 +204,7 @@ export default function RemindersScreen({ navigation }) {
         />
 
         <Text style={styles.addButtonText}>
-          Добави напомняне
+          {t('reminders.addReminder')}
         </Text>
       </TouchableOpacity>
 
@@ -225,7 +228,7 @@ export default function RemindersScreen({ navigation }) {
                   styles.filterTextActive,
               ]}
             >
-              {item.label}
+              {t(item.labelKey)}
             </Text>
           </TouchableOpacity>
         ))}
@@ -240,7 +243,7 @@ export default function RemindersScreen({ navigation }) {
           />
 
           <Text style={styles.loadingText}>
-            Зареждане на напомнянията...
+            {t('dashboard.loadingReminders')}
           </Text>
         </View>
       ) : error ? (
@@ -252,7 +255,7 @@ export default function RemindersScreen({ navigation }) {
           />
 
           <Text style={styles.emptyTitle}>
-            Възникна грешка
+            {t('reminders.errorTitle')}
           </Text>
 
           <Text style={styles.emptyDescription}>
@@ -264,7 +267,7 @@ export default function RemindersScreen({ navigation }) {
             onPress={() => loadReminders()}
           >
             <Text style={styles.retryButtonText}>
-              Опитай отново
+              {t('common.retry')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -280,16 +283,16 @@ export default function RemindersScreen({ navigation }) {
 
           <Text style={styles.emptyTitle}>
             {filter === 'completed'
-              ? 'Няма изпълнени напомняния'
+              ? t('reminders.emptyCompleted')
               : filter === 'active'
-                ? 'Няма активни напомняния'
-                : 'Все още няма напомняния'}
+                ? t('dashboard.noActiveReminders')
+                : t('reminders.emptyAll')}
           </Text>
 
           <Text style={styles.emptyDescription}>
             {filter === 'completed'
-              ? 'Изпълнените напомняния ще се показват тук.'
-              : 'Добави напомняне, за да следиш предстоящите обслужвания и документи на своите автомобили.'}
+              ? t('reminders.emptyCompletedDescription')
+              : t('reminders.emptyDescription')}
           </Text>
         </View>
       ) : (
@@ -314,7 +317,7 @@ function StatCard({ label, value, color }) {
           { color },
         ]}
       >
-        {value}
+        {Number(value).toLocaleString(getAppLocale())}
       </Text>
 
       <Text style={styles.statLabel}>
@@ -325,7 +328,8 @@ function StatCard({ label, value, color }) {
 }
 
 function ReminderCard({ reminder, onPress }) {
-  const status = getReminderStatus(reminder);
+  const { t } = useTranslation();
+  const status = getReminderStatus(reminder, t);
 
   const icon =
     categoryIcons[reminder.category] ||
@@ -333,7 +337,7 @@ function ReminderCard({ reminder, onPress }) {
 
   const vehicleName = reminder.vehicle
     ? `${reminder.vehicle.brand} ${reminder.vehicle.model}`
-    : 'Автомобил';
+    : t('common.vehicle');
 
   return (
     <TouchableOpacity

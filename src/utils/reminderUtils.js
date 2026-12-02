@@ -53,6 +53,20 @@ export function getRemainingDays(dueDate) {
   );
 }
 
+export function getRemainingMileage(reminder) {
+  if (
+    reminder.due_mileage == null ||
+    reminder.vehicle?.mileage == null
+  ) {
+    return null;
+  }
+
+  return (
+    Number(reminder.due_mileage) -
+    Number(reminder.vehicle.mileage)
+  );
+}
+
 export function getReminderStatus(
   reminder,
   t = i18n.t.bind(i18n)
@@ -69,12 +83,7 @@ export function getReminderStatus(
     reminder.due_date
   );
 
-  const remainingKm =
-    reminder.due_mileage != null &&
-    reminder.vehicle?.mileage != null
-      ? Number(reminder.due_mileage) -
-        Number(reminder.vehicle.mileage)
-      : null;
+  const remainingKm = getRemainingMileage(reminder);
 
   const notifyDays = reminder.notify_days_before ?? 7;
   const notifyKm = reminder.notify_km_before ?? 500;

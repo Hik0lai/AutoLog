@@ -1,5 +1,7 @@
 
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { getAppLocale, formatMileage } from '../../utils/reminderUtils';
 
 import {
   View,
@@ -102,7 +104,7 @@ function parseDatabaseDate(date) {
 }
 
 function formatDisplayDate(date) {
-  return date.toLocaleDateString('bg-BG');
+  return date.toLocaleDateString(getAppLocale());
 }
 
 function isValidInteger(value) {
@@ -118,6 +120,7 @@ export default function ReminderFormScreen({
   route,
 }) {
   const { user } = useAuth();
+  const { t } = useTranslation();
 
   const existingReminder = route.params?.reminder;
   const isEditing = Boolean(existingReminder);
@@ -303,10 +306,12 @@ export default function ReminderFormScreen({
 
     if (
       !title.trim() ||
-      title === previousCategory?.label
+      title === previousCategory?.label ||
+      (previousCategory &&
+        title === t('reminderCategories.' + previousCategory.value))
     ) {
       setTitle(
-        item.value === 'other' ? '' : item.label
+        item.value === 'other' ? '' : t('reminderCategories.' + item.value)
       );
     }
 
@@ -335,7 +340,7 @@ export default function ReminderFormScreen({
 
   const validationError = message => {
     showAlert({
-      title: 'Невалидни данни',
+      title: t('vehicleForm.invalidData'),
       message,
       type: 'warning',
     });
@@ -346,31 +351,31 @@ export default function ReminderFormScreen({
   const validateForm = () => {
     if (!selectedVehicle) {
       return validationError(
-        'Моля, избери автомобил.'
+        t('reminderForm.validation.vehicleRequired')
       );
     }
 
     if (!selectedCategory) {
       return validationError(
-        'Моля, избери категория.'
+        t('reminderForm.validation.categoryRequired')
       );
     }
 
     if (!title.trim()) {
       return validationError(
-        'Моля, въведи заглавие.'
+        t('reminderForm.validation.titleRequired')
       );
     }
 
     if (!useDate && !useMileage) {
       return validationError(
-        'Трябва да зададеш поне един краен срок — дата или километраж.'
+        t('reminderForm.validation.deadlineRequired')
       );
     }
 
     if (dateOnly && !useDate) {
       return validationError(
-        'Тази категория изисква краен срок по дата.'
+        t('reminderForm.validation.dateRequired')
       );
     }
 
@@ -379,7 +384,7 @@ export default function ReminderFormScreen({
       !isValidInteger(dueMileage)
     ) {
       return validationError(
-        'Въведи валиден краен километраж.'
+        t('reminderForm.validation.invalidMileage')
       );
     }
 
@@ -389,7 +394,7 @@ export default function ReminderFormScreen({
       !isValidInteger(notifyDaysBefore)
     ) {
       return validationError(
-        'Въведи валиден брой дни за предварително известяване.'
+        t('reminderForm.validation.invalidNotifyDays')
       );
     }
 
@@ -399,7 +404,7 @@ export default function ReminderFormScreen({
       !isValidInteger(notifyKmBefore)
     ) {
       return validationError(
-        'Въведи валиден брой километри за предварително известяване.'
+        t('reminderForm.validation.invalidNotifyKm')
       );
     }
 
@@ -407,12 +412,12 @@ export default function ReminderFormScreen({
   };
 
   const handleSave = async () => {
-    if (saving) return;
+    if (saving || alert.visible) return;
 
     if (!user?.id) {
       showAlert({
-        title: 'Грешка',
-        message: 'Няма активна потребителска сесия.',
+        title: t('common.error'),
+        message: t('reminderForm.noSession'),
         type: 'error',
       });
 
@@ -465,10 +470,10 @@ export default function ReminderFormScreen({
       }
 
       showAlert({
-        title: 'Успешен запис',
+        title: t('reminderForm.saveSuccess'),
         message: isEditing
-          ? 'Напомнянето беше обновено успешно.'
-          : 'Напомнянето беше добавено успешно.',
+          ? t('reminderForm.updateSuccessMessage')
+          : t('reminderForm.createSuccessMessage'),
         type: 'success',
         onConfirm: () => navigation.goBack(),
       });
@@ -476,9 +481,9 @@ export default function ReminderFormScreen({
       console.error('Save reminder error:', error);
 
       showAlert({
-        title: 'Грешка при записване',
+        title: t('reminderForm.saveError'),
         message:
-          'Напомнянето не можа да бъде запазено. Опитай отново.',
+          t('reminderForm.saveErrorMessage'),
         type: 'error',
       });
     } finally {
@@ -517,25 +522,24 @@ export default function ReminderFormScreen({
 
             <View style={styles.headerContent}>
               <Text style={styles.subtitle}>
-                МОЯТ AUTOLOG
+                {t('dashboard.title')}
               </Text>
 
               <Text style={styles.title}>
                 {isEditing
-                  ? 'Редактирай напомняне'
-                  : 'Ново напомняне'}
+                  ? t('reminderForm.editTitle')
+                  : t('reminderForm.createTitle')}
               </Text>
             </View>
           </View>
 
           <Text style={styles.description}>
-            Следи предстоящите обслужвания и
-            документи на своите автомобили.
+            {t('reminderForm.description')}
           </Text>
 
           {/* Vehicle */}
           <Text style={styles.label}>
-            Автомобил *
+            {t('reminderForm.vehicle')}
           </Text>
 
           {loadingVehicles ? (
@@ -545,13 +549,11 @@ export default function ReminderFormScreen({
             />
           ) : vehiclesError ? (
             <Text style={styles.errorText}>
-              Автомобилите не могат да бъдат заредени.
-              Отвори формата отново.
+              {t('reminderForm.vehiclesLoadError')}
             </Text>
           ) : vehicles.length === 0 ? (
             <Text style={styles.errorText}>
-              Първо трябва да добавиш автомобил
-              в своя гараж.
+              {t('reminderForm.noVehicles')}
             </Text>
           ) : (
             <>
@@ -577,7 +579,7 @@ export default function ReminderFormScreen({
                 >
                   {selectedVehicle
                     ? `${selectedVehicle.brand} ${selectedVehicle.model}`
-                    : 'Избери автомобил'}
+                    : t('reminderForm.selectVehicle')}
                 </Text>
 
                 <Ionicons
@@ -632,7 +634,7 @@ export default function ReminderFormScreen({
 
           {/* Category */}
           <Text style={styles.label}>
-            Категория *
+            {t('reminderForm.category')}
           </Text>
 
           <TouchableOpacity
@@ -658,8 +660,9 @@ export default function ReminderFormScreen({
                   styles.placeholderText,
               ]}
             >
-              {selectedCategory?.label ||
-                'Избери категория'}
+              {selectedCategory
+                ? t('reminderCategories.' + selectedCategory.value)
+                : t('reminderForm.selectCategory')}
             </Text>
 
             <Ionicons
@@ -694,7 +697,7 @@ export default function ReminderFormScreen({
                   />
 
                   <Text style={styles.optionText}>
-                    {item.label}
+                    {t('reminderCategories.' + item.value)}
                   </Text>
 
                   {category === item.value && (
@@ -711,14 +714,14 @@ export default function ReminderFormScreen({
 
           {/* Title */}
           <Text style={styles.label}>
-            Заглавие *
+            {t('reminderForm.title')}
           </Text>
 
           <TextInput
             style={styles.input}
             value={title}
             onChangeText={setTitle}
-            placeholder="Въведи заглавие"
+            placeholder={t('reminderForm.placeholders.title')}
             placeholderTextColor={colors.textSecondary}
             maxLength={120}
           />
@@ -726,7 +729,7 @@ export default function ReminderFormScreen({
           {/* Deadline */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>
-              Краен срок
+              {t('reminderForm.deadline')}
             </Text>
 
             <View style={styles.switchRow}>
@@ -738,7 +741,7 @@ export default function ReminderFormScreen({
                 />
 
                 <Text style={styles.switchText}>
-                  По дата
+                  {t('reminderForm.byDate')}
                 </Text>
               </View>
 
@@ -797,7 +800,7 @@ export default function ReminderFormScreen({
                     />
 
                     <Text style={styles.switchText}>
-                      По километраж
+                      {t('reminderForm.byMileage')}
                     </Text>
                   </View>
 
@@ -819,7 +822,7 @@ export default function ReminderFormScreen({
                       value={dueMileage}
                       onChangeText={setDueMileage}
                       keyboardType="number-pad"
-                      placeholder="Краен километраж (км)"
+                      placeholder={t('reminderForm.placeholders.mileage')}
                       placeholderTextColor={
                         colors.textSecondary
                       }
@@ -827,11 +830,9 @@ export default function ReminderFormScreen({
 
                     {selectedVehicle?.mileage != null && (
                       <Text style={styles.helperText}>
-                        Текущ километраж:{' '}
-                        {Number(
-                          selectedVehicle.mileage
-                        ).toLocaleString('bg-BG')}{' '}
-                        км
+                        {t('reminderForm.currentMileage', {
+                          mileage: formatMileage(selectedVehicle.mileage),
+                        })}
                       </Text>
                     )}
                   </>
@@ -841,7 +842,7 @@ export default function ReminderFormScreen({
 
             {useDate && useMileage && (
               <Text style={styles.helperText}>
-                Напомнянето ще следи и двата срока.
+                {t('reminderForm.bothDeadlines')}
               </Text>
             )}
           </View>
@@ -850,7 +851,7 @@ export default function ReminderFormScreen({
           <View style={styles.section}>
             <View style={styles.switchRow}>
               <Text style={styles.sectionTitle}>
-                Известия
+                {t('reminderForm.notifications')}
               </Text>
 
               <Switch
@@ -867,14 +868,13 @@ export default function ReminderFormScreen({
             {notificationsEnabled && (
               <>
                 <Text style={styles.helperText}>
-                  Настройки за предварително
-                  известяване.
+                  {t('reminderForm.notificationDescription')}
                 </Text>
 
                 {useDate && (
                   <>
                     <Text style={styles.label}>
-                      Предупреди по-рано (дни)
+                      {t('reminderForm.notifyDaysBefore')}
                     </Text>
 
                     <TextInput
@@ -893,7 +893,7 @@ export default function ReminderFormScreen({
                 {useMileage && (
                   <>
                     <Text style={styles.label}>
-                      Предупреди по-рано (км)
+                      {t('reminderForm.notifyKmBefore')}
                     </Text>
 
                     <TextInput
@@ -914,7 +914,7 @@ export default function ReminderFormScreen({
 
           {/* Description */}
           <Text style={styles.label}>
-            Допълнителни бележки
+            {t('reminderForm.notes')}
           </Text>
 
           <TextInput
@@ -924,7 +924,7 @@ export default function ReminderFormScreen({
             ]}
             value={description}
             onChangeText={setDescription}
-            placeholder="Въведи бележки..."
+            placeholder={t('reminderForm.placeholders.notes')}
             placeholderTextColor={colors.textSecondary}
             multiline
             numberOfLines={4}
@@ -966,10 +966,10 @@ export default function ReminderFormScreen({
 
             <Text style={styles.saveButtonText}>
               {saving
-                ? 'Запазване...'
+                ? t('reminderForm.saving')
                 : isEditing
-                  ? 'Запази промените'
-                  : 'Запази напомнянето'}
+                  ? t('vehicleForm.saveChanges')
+                  : t('reminderForm.saveReminder')}
             </Text>
           </TouchableOpacity>
         </ScrollView>
@@ -980,7 +980,7 @@ export default function ReminderFormScreen({
         title={alert.title}
         message={alert.message}
         type={alert.type}
-        confirmText="Разбрах"
+        confirmText={t('common.understood')}
         onConfirm={() => {
           const action = alert.onConfirm;
 

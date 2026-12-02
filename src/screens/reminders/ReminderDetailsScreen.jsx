@@ -1,5 +1,17 @@
 
 import { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import {
+  categoryIcons,
+  statusColors,
+  getAppLocale,
+  getRemainingDays,
+  getRemainingMileage,
+  getReminderStatus,
+  formatDate as formatLocalizedDate,
+  formatMileage as formatLocalizedMileage,
+} from '../../utils/reminderUtils';
 
 import {
   View,
@@ -26,173 +38,80 @@ import {
   deleteReminder,
 } from '../../services/reminderService';
 
-const categories = {
-  inspection: {
-    label: 'Годишен технически преглед',
-    icon: 'clipboard-outline',
-  },
-  insurance: {
-    label: 'Гражданска отговорност',
-    icon: 'shield-checkmark-outline',
-  },
-  casco: {
-    label: 'Каско',
-    icon: 'shield-outline',
-  },
-  vignette: {
-    label: 'Винетка',
-    icon: 'ticket-outline',
-  },
-  oil: {
-    label: 'Смяна на масло и филтри',
-    icon: 'water-outline',
-  },
-  timing_belt: {
-    label: 'Смяна на ангренажен ремък',
-    icon: 'construct-outline',
-  },
-  other: {
-    label: 'Друго',
-    icon: 'notifications-outline',
-  },
-};
-
-const statusColors = {
-  normal: '#22C55E',
-  upcoming: '#F59E0B',
-  overdue: '#EF4444',
-  completed: '#64748B',
-};
-
 function formatDate(date) {
-  if (!date) return '—';
-
-  const [year, month, day] = date
-    .slice(0, 10)
-    .split('-');
-
-  return `${day}.${month}.${year}`;
+  return formatLocalizedDate(date) || '—';
 }
 
 function formatTimestamp(timestamp) {
   if (!timestamp) return '—';
 
-  return new Date(timestamp).toLocaleDateString('bg-BG');
+  return new Date(timestamp).toLocaleDateString(getAppLocale());
 }
 
 function formatMileage(mileage) {
   if (mileage == null) return '—';
 
-  return `${Number(mileage).toLocaleString('bg-BG')} км`;
+  return formatLocalizedMileage(mileage);
 }
 
-function getRemainingDays(dueDate) {
-  if (!dueDate) return null;
+function getDetailsStatus(reminder, t) {
+  const status = getReminderStatus(reminder, t);
 
-  const [year, month, day] = dueDate
-    .split('-')
-    .map(Number);
+  const labels = {
+    normal: 'reminderStatus.active',
+    upcoming: 'reminderDetails.statusUpcoming',
+    overdue: 'reminderDetails.statusOverdue',
+    completed: 'reminderStatus.completed',
+  };
 
-  const now = new Date();
-
-  const today = Date.UTC(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate()
-  );
-
-  const due = Date.UTC(year, month - 1, day);
-
-  return Math.round((due - today) / 86400000);
-}
-
-function getRemainingMileage(reminder) {
-  if (
-    reminder.due_mileage == null ||
-    reminder.vehicle?.mileage == null
-  ) {
-    return null;
-  }
-
-  return (
-    Number(reminder.due_mileage) -
-    Number(reminder.vehicle.mileage)
-  );
-}
-
-function getReminderStatus(reminder) {
-  if (reminder.is_completed) {
-    return {
-      label: 'Изпълнено',
-      color: statusColors.completed,
-      icon: 'checkmark-circle-outline',
-    };
-  }
-
-  const days = getRemainingDays(reminder.due_date);
-  const km = getRemainingMileage(reminder);
-
-  if (
-    (days !== null && days < 0) ||
-    (km !== null && km < 0)
-  ) {
-    return {
-      label: 'Просрочено',
-      color: statusColors.overdue,
-      icon: 'alert-circle-outline',
-    };
-  }
-
-  if (
-    (days !== null &&
-      days <= (reminder.notify_days_before ?? 7)) ||
-    (km !== null &&
-      km <= (reminder.notify_km_before ?? 500))
-  ) {
-    return {
-      label: 'Предстоящо',
-      color: statusColors.upcoming,
-      icon: 'time-outline',
-    };
-  }
+  const icons = {
+    normal: 'checkmark-circle-outline',
+    upcoming: 'time-outline',
+    overdue: 'alert-circle-outline',
+    completed: 'checkmark-circle-outline',
+  };
 
   return {
-    label: 'Активно',
-    color: statusColors.normal,
-    icon: 'checkmark-circle-outline',
+    ...status,
+    label: t(labels[status.type]),
+    icon: icons[status.type],
   };
 }
 
-function getDaysMessage(days) {
+function getDaysMessage(days, t) {
   if (days === null) return '—';
 
   if (days < 0) {
-    return `Просрочено с ${Math.abs(days)} дни`;
+    return t('reminderStatus.overdueDays', {
+      count: Math.abs(days),
+    });
   }
 
   if (days === 0) {
-    return 'Крайният срок е днес';
+    return t('reminderStatus.dueToday');
   }
 
-  if (days === 1) {
-    return 'Остава 1 ден';
-  }
-
-  return `Остават ${days} дни`;
+  return t('reminderStatus.remainingDays', {
+    count: days,
+  });
 }
 
-function getMileageMessage(km) {
+function getMileageMessage(km, t) {
   if (km === null) return '—';
 
   if (km < 0) {
-    return `Просрочено с ${formatMileage(Math.abs(km))}`;
+    return t('reminderStatus.overdueKm', {
+      distance: Math.abs(km).toLocaleString(getAppLocale()),
+    });
   }
 
   if (km === 0) {
-    return 'Достигнат краен километраж';
+    return t('reminderStatus.mileageReached');
   }
 
-  return `Остават ${formatMileage(km)}`;
+  return t('reminderStatus.remainingKm', {
+    distance: km.toLocaleString(getAppLocale()),
+  });
 }
 
 export default function ReminderDetailsScreen({
@@ -200,6 +119,7 @@ export default function ReminderDetailsScreen({
   route,
 }) {
   const { user } = useAuth();
+  const { t } = useTranslation();
 
   const reminderId = route.params?.reminderId;
 
@@ -213,7 +133,7 @@ export default function ReminderDetailsScreen({
     title: '',
     message: '',
     type: 'info',
-    confirmText: 'Разбрах',
+    confirmText: t('common.understood'),
     cancelText: undefined,
     onConfirm: null,
   });
@@ -229,7 +149,7 @@ export default function ReminderDetailsScreen({
     title,
     message,
     type = 'info',
-    confirmText = 'Разбрах',
+    confirmText = t('common.understood'),
     cancelText,
     onConfirm = null,
   }) => {
@@ -246,7 +166,7 @@ export default function ReminderDetailsScreen({
 
   const loadReminder = useCallback(async () => {
     if (!user?.id || !reminderId) {
-      setError('Напомнянето не е намерено.');
+      setError(t('reminderDetails.notFound'));
       setLoading(false);
       return;
     }
@@ -266,12 +186,12 @@ export default function ReminderDetailsScreen({
 
       setReminder(null);
       setError(
-        'Информацията за напомнянето не може да бъде заредена.'
+        t('reminderDetails.loadError')
       );
     } finally {
       setLoading(false);
     }
-  }, [reminderId, user?.id]);
+  }, [reminderId, user?.id, t]);
 
   useFocusEffect(
     useCallback(() => {
@@ -310,10 +230,10 @@ export default function ReminderDetailsScreen({
       }));
 
       showAlert({
-        title: 'Успешна промяна',
+        title: t('reminderDetails.statusSuccess'),
         message: nextStatus
-          ? 'Напомнянето беше маркирано като изпълнено.'
-          : 'Напомнянето беше активирано отново.',
+          ? t('reminderDetails.completedSuccess')
+          : t('reminderDetails.reactivatedSuccess'),
         type: 'success',
       });
     } catch (error) {
@@ -323,9 +243,9 @@ export default function ReminderDetailsScreen({
       );
 
       showAlert({
-        title: 'Грешка',
+        title: t('common.error'),
         message:
-          'Състоянието на напомнянето не можа да бъде променено.',
+          t('reminderDetails.statusError'),
         type: 'error',
       });
     } finally {
@@ -338,22 +258,22 @@ export default function ReminderDetailsScreen({
 
     if (reminder.is_completed) {
       showAlert({
-        title: 'Повторно активиране',
+        title: t('reminderDetails.reactivateTitle'),
         message:
-          'Искаш ли да активираш напомнянето отново? Съществуващите крайни срокове ще бъдат запазени.',
+          t('reminderDetails.reactivateConfirmation'),
         type: 'info',
-        confirmText: 'Активирай',
-        cancelText: 'Отказ',
+        confirmText: t('reminderDetails.activate'),
+        cancelText: t('common.cancel'),
         onConfirm: changeCompletedStatus,
       });
     } else {
       showAlert({
-        title: 'Изпълнено напомняне',
+        title: t('reminderDetails.completeTitle'),
         message:
-          'Сигурен ли си, че искаш да маркираш това напомняне като изпълнено?',
+          t('reminderDetails.completeConfirmation'),
         type: 'info',
-        confirmText: 'Потвърди',
-        cancelText: 'Отказ',
+        confirmText: t('common.confirm'),
+        cancelText: t('common.cancel'),
         onConfirm: changeCompletedStatus,
       });
     }
@@ -373,9 +293,9 @@ export default function ReminderDetailsScreen({
       );
 
       showAlert({
-        title: 'Успешно изтриване',
+        title: t('reminderDetails.deleteSuccess'),
         message:
-          'Напомнянето беше изтрито успешно.',
+          t('reminderDetails.deleteSuccessMessage'),
         type: 'success',
         onConfirm: () => navigation.goBack(),
       });
@@ -383,9 +303,9 @@ export default function ReminderDetailsScreen({
       console.error('Delete reminder error:', error);
 
       showAlert({
-        title: 'Грешка при изтриване',
+        title: t('reminderDetails.deleteError'),
         message:
-          'Напомнянето не можа да бъде изтрито.',
+          t('reminderDetails.deleteErrorMessage'),
         type: 'error',
       });
     } finally {
@@ -397,12 +317,14 @@ export default function ReminderDetailsScreen({
     if (!reminder || processing) return;
 
     showAlert({
-      title: 'Изтриване на напомняне',
+      title: t('reminderDetails.deleteTitle'),
       message:
-        `Сигурен ли си, че искаш да изтриеш "${reminder.title}"? Това действие е необратимо.`,
+        t('reminderDetails.deleteConfirmation', {
+          title: reminder.title,
+        }),
       type: 'warning',
-      confirmText: 'Изтрий',
-      cancelText: 'Отказ',
+      confirmText: t('common.delete'),
+      cancelText: t('common.cancel'),
       onConfirm: performDelete,
     });
   };
@@ -416,7 +338,7 @@ export default function ReminderDetailsScreen({
         />
 
         <Text style={styles.loadingText}>
-          Зареждане на напомнянето...
+          {t('reminderDetails.loading')}
         </Text>
       </View>
     );
@@ -432,7 +354,7 @@ export default function ReminderDetailsScreen({
         />
 
         <Text style={styles.errorText}>
-          {error || 'Напомнянето не е намерено.'}
+          {error || t('reminderDetails.notFound')}
         </Text>
 
         <TouchableOpacity
@@ -440,7 +362,7 @@ export default function ReminderDetailsScreen({
           onPress={loadReminder}
         >
           <Text style={styles.primaryButtonText}>
-            Опитай отново
+            {t('common.retry')}
           </Text>
         </TouchableOpacity>
 
@@ -449,18 +371,18 @@ export default function ReminderDetailsScreen({
           onPress={() => navigation.goBack()}
         >
           <Text style={styles.secondaryButtonText}>
-            Назад
+            {t('common.back')}
           </Text>
         </TouchableOpacity>
       </View>
     );
   }
 
-  const category =
-    categories[reminder.category] ||
-    categories.other;
+  const categoryIcon =
+    categoryIcons[reminder.category] ||
+    categoryIcons.other;
 
-  const status = getReminderStatus(reminder);
+  const status = getDetailsStatus(reminder, t);
 
   const remainingDays = getRemainingDays(
     reminder.due_date
@@ -470,7 +392,7 @@ export default function ReminderDetailsScreen({
 
   const vehicleName = reminder.vehicle
     ? `${reminder.vehicle.brand} ${reminder.vehicle.model}`
-    : 'Автомобил';
+    : t('common.vehicle');
 
   return (
     <View style={styles.container}>
@@ -494,11 +416,11 @@ export default function ReminderDetailsScreen({
 
           <View style={styles.headerContent}>
             <Text style={styles.subtitle}>
-              МОЯТ AUTOLOG
+              {t('dashboard.title')}
             </Text>
 
             <Text style={styles.title}>
-              Детайли на напомнянето
+              {t('reminderDetails.title')}
             </Text>
           </View>
         </View>
@@ -507,7 +429,7 @@ export default function ReminderDetailsScreen({
         <View style={styles.summaryCard}>
           <View style={styles.categoryIcon}>
             <Ionicons
-              name={category.icon}
+              name={categoryIcon}
               size={38}
               color={status.color}
             />
@@ -555,25 +477,25 @@ export default function ReminderDetailsScreen({
 
         {/* General information */}
         <Text style={styles.sectionTitle}>
-          Информация
+          {t('reminderDetails.information')}
         </Text>
 
         <View style={styles.infoCard}>
           <InfoRow
             icon="car-sport-outline"
-            label="Автомобил"
+            label={t('common.vehicle')}
             value={vehicleName}
           />
 
           <InfoRow
             icon="pricetag-outline"
-            label="Категория"
-            value={category.label}
+            label={t('reminderDetails.category')}
+            value={t('reminderCategories.' + reminder.category, { defaultValue: t('reminderCategories.other') })}
           />
 
           <InfoRow
             icon="calendar-outline"
-            label="Създадено на"
+            label={t('reminderDetails.createdAt')}
             value={formatTimestamp(reminder.created_at)}
             last
           />
@@ -581,7 +503,7 @@ export default function ReminderDetailsScreen({
 
         {/* Deadlines */}
         <Text style={styles.sectionTitle}>
-          Крайни срокове
+          {t('reminderDetails.deadlines')}
         </Text>
 
         {reminder.due_date && (
@@ -594,7 +516,7 @@ export default function ReminderDetailsScreen({
               />
 
               <Text style={styles.deadlineLabel}>
-                По дата
+                {t('reminderForm.byDate')}
               </Text>
             </View>
 
@@ -617,7 +539,7 @@ export default function ReminderDetailsScreen({
                   },
                 ]}
               >
-                {getDaysMessage(remainingDays)}
+                {getDaysMessage(remainingDays, t)}
               </Text>
             )}
           </View>
@@ -633,7 +555,7 @@ export default function ReminderDetailsScreen({
               />
 
               <Text style={styles.deadlineLabel}>
-                По километраж
+                {t('reminderForm.byMileage')}
               </Text>
             </View>
 
@@ -642,8 +564,9 @@ export default function ReminderDetailsScreen({
             </Text>
 
             <Text style={styles.helperText}>
-              Текущ километраж:{' '}
-              {formatMileage(reminder.vehicle?.mileage)}
+              {t('reminderForm.currentMileage', {
+                mileage: formatMileage(reminder.vehicle?.mileage),
+              })}
             </Text>
 
             {!reminder.is_completed &&
@@ -662,7 +585,7 @@ export default function ReminderDetailsScreen({
                     },
                   ]}
                 >
-                  {getMileageMessage(remainingKm)}
+                  {getMileageMessage(remainingKm, t)}
                 </Text>
               )}
           </View>
@@ -670,17 +593,17 @@ export default function ReminderDetailsScreen({
 
         {/* Notification settings */}
         <Text style={styles.sectionTitle}>
-          Настройки за известяване
+          {t('reminderDetails.notificationSettings')}
         </Text>
 
         <View style={styles.infoCard}>
           <InfoRow
             icon="notifications-outline"
-            label="Известия"
+            label={t('reminderForm.notifications')}
             value={
               reminder.notifications_enabled
-                ? 'Включени'
-                : 'Изключени'
+                ? t('reminderDetails.enabled')
+                : t('reminderDetails.disabled')
             }
             valueColor={
               reminder.notifications_enabled
@@ -695,8 +618,10 @@ export default function ReminderDetailsScreen({
               {reminder.due_date && (
                 <InfoRow
                   icon="calendar-outline"
-                  label="Предупреждение по дата"
-                  value={`${reminder.notify_days_before ?? 7} дни по-рано`}
+                  label={t('reminderDetails.dateWarning')}
+                  value={t('reminderDetails.daysBefore', {
+                    count: reminder.notify_days_before ?? 7,
+                  })}
                   last={reminder.due_mileage == null}
                 />
               )}
@@ -704,8 +629,10 @@ export default function ReminderDetailsScreen({
               {reminder.due_mileage != null && (
                 <InfoRow
                   icon="speedometer-outline"
-                  label="Предупреждение по километраж"
-                  value={`${formatMileage(reminder.notify_km_before ?? 500)} по-рано`}
+                  label={t('reminderDetails.mileageWarning')}
+                  value={t('reminderDetails.kmBefore', {
+                    mileage: formatMileage(reminder.notify_km_before ?? 500),
+                  })}
                   last
                 />
               )}
@@ -717,13 +644,13 @@ export default function ReminderDetailsScreen({
         {reminder.is_completed && (
           <>
             <Text style={styles.sectionTitle}>
-              Изпълнение
+              {t('reminderDetails.completion')}
             </Text>
 
             <View style={styles.infoCard}>
               <InfoRow
                 icon="checkmark-circle-outline"
-                label="Изпълнено на"
+                label={t('reminderDetails.completedAt')}
                 value={formatTimestamp(
                   reminder.completed_at
                 )}
@@ -735,7 +662,7 @@ export default function ReminderDetailsScreen({
 
         {/* Notes */}
         <Text style={styles.sectionTitle}>
-          Допълнителни бележки
+          {t('reminderForm.notes')}
         </Text>
 
         <View style={styles.notesCard}>
@@ -747,7 +674,7 @@ export default function ReminderDetailsScreen({
             ]}
           >
             {reminder.description ||
-              'Няма добавени бележки.'}
+              t('reminderDetails.emptyNotes')}
           </Text>
         </View>
 
@@ -779,8 +706,8 @@ export default function ReminderDetailsScreen({
 
             <Text style={styles.actionButtonText}>
               {reminder.is_completed
-                ? 'Активирай отново'
-                : 'Маркирай като изпълнено'}
+                ? t('reminderDetails.reactivate')
+                : t('reminderDetails.markCompleted')}
             </Text>
           </TouchableOpacity>
 
@@ -801,7 +728,7 @@ export default function ReminderDetailsScreen({
             />
 
             <Text style={styles.primaryButtonText}>
-              Редактирай напомнянето
+              {t('reminderDetails.editReminder')}
             </Text>
           </TouchableOpacity>
 
@@ -821,7 +748,7 @@ export default function ReminderDetailsScreen({
             />
 
             <Text style={styles.deleteButtonText}>
-              Изтрий напомнянето
+              {t('reminderDetails.deleteReminder')}
             </Text>
           </TouchableOpacity>
 
