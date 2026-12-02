@@ -1,5 +1,6 @@
 
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   View,
   Text,
@@ -10,10 +11,10 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
-  Alert,
 } from 'react-native';
 
 import { Ionicons } from '@expo/vector-icons';
+import CustomAlert from '../../../components/common/CustomAlert';
 
 import colors from '../../../constants/colors';
 import spacing from '../../../constants/spacing';
@@ -45,6 +46,7 @@ function getTodayDate() {
 }
 
 export default function ServiceFormScreen({ route, navigation }) {
+  const { t } = useTranslation();
   const vehicle = route.params?.vehicle;
   const record = route.params?.record;
 
@@ -77,15 +79,48 @@ export default function ServiceFormScreen({ route, navigation }) {
   const [showTypes, setShowTypes] = useState(false);
   const [saving, setSaving] = useState(false);
 
+  const [alert, setAlert] = useState({
+    visible: false,
+    title: '',
+    message: '',
+    type: 'info',
+    onConfirm: null,
+  });
+
+  const hideAlert = () => {
+    setAlert((current) => ({
+      ...current,
+      visible: false,
+    }));
+  };
+
+  const showAlert = (
+    title,
+    message,
+    type = 'warning',
+    onConfirm = null
+  ) => {
+    setAlert({
+      visible: true,
+      title,
+      message,
+      type,
+      onConfirm: () => {
+        hideAlert();
+        onConfirm?.();
+      },
+    });
+  };
+
   const selectedType = SERVICE_TYPES.find(
     (item) => item.value === serviceType
   );
 
   const handleSave = async () => {
-    if (saving) return;
+    if (saving || alert.visible) return;
 
     if (!vehicle?.id) {
-      Alert.alert('Грешка', 'Не е избран автомобил.');
+      showAlert(t('common.error'), t('serviceHistory.noVehicle'), 'error');
       return;
     }
 
@@ -104,9 +139,9 @@ export default function ServiceFormScreen({ route, navigation }) {
         String(parsedDate.getDate()).padStart(2, '0'),
       ].join('-') !== dateValue
     ) {
-      Alert.alert(
-        'Невалидна дата',
-        'Въведете дата във формат ГГГГ-ММ-ДД.'
+      showAlert(
+        t('serviceForm.validation.invalidDateTitle'),
+        t('serviceForm.validation.invalidDate')
       );
       return;
     }
@@ -116,9 +151,9 @@ export default function ServiceFormScreen({ route, navigation }) {
       !Number.isSafeInteger(Number(mileageValue)) ||
       Number(mileageValue) > 2147483647
     ) {
-      Alert.alert(
-        'Невалиден пробег',
-        'Въведете положително цяло число за пробега.'
+      showAlert(
+        t('serviceForm.validation.invalidMileageTitle'),
+        t('serviceForm.validation.invalidMileage')
       );
       return;
     }
@@ -131,9 +166,9 @@ export default function ServiceFormScreen({ route, navigation }) {
         !Number.isFinite(Number(normalizedCost)) ||
         Number(normalizedCost) > 9999999999.99)
     ) {
-      Alert.alert(
-        'Невалидна стойност',
-        'Въведете валидна сума, например 250.00.'
+      showAlert(
+        t('serviceForm.validation.invalidCostTitle'),
+        t('serviceForm.validation.invalidCost')
       );
       return;
     }
@@ -156,33 +191,31 @@ export default function ServiceFormScreen({ route, navigation }) {
         await createServiceRecord(vehicle, formData);
       }
 
-      Alert.alert(
-        isEditing ? 'Успешна редакция' : 'Успешен запис',
+      showAlert(
         isEditing
-          ? 'Обслужването е обновено успешно.'
-          : 'Обслужването е записано успешно.',
-        [
-          {
-            text: 'OK',
-            onPress: () => {
-              if (isEditing) {
-                navigation.pop(2);
-              } else {
-                navigation.goBack();
-              }
-            },
-          },
-        ]
+          ? t('serviceForm.updateSuccess')
+          : t('serviceForm.createSuccess'),
+        isEditing
+          ? t('serviceForm.updateSuccessMessage')
+          : t('serviceForm.createSuccessMessage'),
+        'success',
+        () => {
+          if (isEditing) {
+            navigation.pop(2);
+          } else {
+            navigation.goBack();
+          }
+        }
       );
     } catch (error) {
       console.error('Service record save error:', error);
 
-      Alert.alert(
+      showAlert(
         isEditing
-          ? 'Грешка при редактиране'
-          : 'Грешка при записване',
-        error?.message ||
-          'Неуспешно записване на обслужването.'
+          ? t('serviceForm.updateError')
+          : t('serviceForm.saveError'),
+        t('serviceForm.saveErrorMessage'),
+        'error'
       );
     } finally {
       setSaving(false);
@@ -213,8 +246,8 @@ export default function ServiceFormScreen({ route, navigation }) {
 
           <Text style={styles.headerTitle}>
             {isEditing
-              ? 'Редактиране на обслужване'
-              : 'Ново обслужване'}
+              ? t('serviceForm.editTitle')
+              : t('serviceForm.createTitle')}
           </Text>
 
           <View style={styles.headerSpacer} />
@@ -239,11 +272,11 @@ export default function ServiceFormScreen({ route, navigation }) {
         </View>
 
         <Text style={styles.sectionTitle}>
-          Информация за обслужването
+          {t('serviceForm.information')}
         </Text>
 
         <Text style={styles.label}>
-          Тип обслужване *
+          {t('serviceForm.serviceType')}
         </Text>
 
         <TouchableOpacity
@@ -252,7 +285,7 @@ export default function ServiceFormScreen({ route, navigation }) {
           disabled={saving}
         >
           <Text style={styles.inputText}>
-            {selectedType?.label}
+            {selectedType ? t('serviceCategories.' + selectedType.value, { defaultValue: selectedType.label }) : ''}
           </Text>
 
           <Ionicons
@@ -281,7 +314,7 @@ export default function ServiceFormScreen({ route, navigation }) {
                       styles.dropdownSelected,
                   ]}
                 >
-                  {item.label}
+                  {t('serviceCategories.' + item.value, { defaultValue: item.label })}
                 </Text>
 
                 {serviceType === item.value && (
@@ -297,42 +330,42 @@ export default function ServiceFormScreen({ route, navigation }) {
         )}
 
         <Text style={styles.label}>
-          Дата на обслужване *
+          {t('serviceForm.serviceDate')}
         </Text>
 
         <TextInput
           style={styles.input}
           value={date}
           onChangeText={setDate}
-          placeholder="ГГГГ-ММ-ДД"
+          placeholder={t('serviceForm.placeholders.date')}
           placeholderTextColor={colors.textSecondary}
           autoCapitalize="none"
           editable={!saving}
         />
 
         <Text style={styles.label}>
-          Пробег (км) *
+          {t('serviceForm.mileage')}
         </Text>
 
         <TextInput
           style={styles.input}
           value={mileage}
           onChangeText={setMileage}
-          placeholder="Например 185000"
+          placeholder={t('serviceForm.placeholders.mileage')}
           placeholderTextColor={colors.textSecondary}
           keyboardType="numeric"
           editable={!saving}
         />
 
         <Text style={styles.label}>
-          Описание
+          {t('serviceForm.description')}
         </Text>
 
         <TextInput
           style={[styles.input, styles.textArea]}
           value={description}
           onChangeText={setDescription}
-          placeholder="Какво е извършено?"
+          placeholder={t('serviceForm.placeholders.description')}
           placeholderTextColor={colors.textSecondary}
           multiline
           textAlignVertical="top"
@@ -340,14 +373,14 @@ export default function ServiceFormScreen({ route, navigation }) {
         />
 
         <Text style={styles.label}>
-          Стойност (лв.)
+          {t('serviceForm.cost')}
         </Text>
 
         <TextInput
           style={styles.input}
           value={cost}
           onChangeText={setCost}
-          placeholder="Например 250.00"
+          placeholder={t('serviceForm.placeholders.cost')}
           placeholderTextColor={colors.textSecondary}
           keyboardType="decimal-pad"
           editable={!saving}
@@ -377,13 +410,23 @@ export default function ServiceFormScreen({ route, navigation }) {
 
           <Text style={styles.saveButtonText}>
             {saving
-              ? 'Записване...'
+              ? t('serviceForm.saving')
               : isEditing
-                ? 'Запази промените'
-                : 'Запази обслужването'}
+                ? t('vehicleForm.saveChanges')
+                : t('serviceForm.saveService')}
           </Text>
         </TouchableOpacity>
       </ScrollView>
+
+      <CustomAlert
+        visible={alert.visible}
+        title={alert.title}
+        message={alert.message}
+        type={alert.type}
+        confirmText={t('common.understood')}
+        onConfirm={alert.onConfirm}
+        onCancel={hideAlert}
+      />
     </KeyboardAvoidingView>
   );
 }

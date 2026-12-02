@@ -233,5 +233,76 @@
                                           "literPer100Km":  "L/100 km",
                                           "kgPer100Km":  "kg/100 km"
                                       }
-                        }
+                        },
+    "serviceCategories":  {
+                              "oil":  "Oil and filters",
+                              "timing":  "Timing belt",
+                              "brakes":  "Braking system",
+                              "suspension":  "Suspension",
+                              "tires":  "Tyres",
+                              "repair":  "Repair",
+                              "other":  "Other"
+                          },
+    "serviceHistory":  {
+                           "noVehicle":  "No vehicle selected.",
+                           "loadError":  "Unable to load service records.",
+                           "refreshError":  "Unable to refresh service records.",
+                           "records":  "Service records",
+                           "loading":  "Loading service records...",
+                           "emptyTitle":  "No service records yet",
+                           "emptyDescription":  "Add your first service record to start tracking your vehicle\u0027s service history.",
+                           "addService":  "Add service record",
+                           "noDate":  "No date"
+                       },
+    "serviceForm":  {
+                        "validation":  {
+                                           "invalidDateTitle":  "Invalid date",
+                                           "invalidDate":  "Enter a valid date in YYYY-MM-DD format.",
+                                           "invalidMileageTitle":  "Invalid mileage",
+                                           "invalidMileage":  "Enter a non-negative integer for the mileage.",
+                                           "invalidCostTitle":  "Invalid cost",
+                                           "invalidCost":  "Enter a valid amount in euros, for example 250.00."
+                                       },
+                        "updateSuccess":  "Service record updated",
+                        "createSuccess":  "Service record saved",
+                        "updateSuccessMessage":  "The service record has been updated successfully.",
+                        "createSuccessMessage":  "The service record has been saved successfully.",
+                        "updateError":  "Unable to update service record",
+                        "saveError":  "Unable to save service record",
+                        "saveErrorMessage":  "The service record could not be saved.",
+                        "editTitle":  "Edit service record",
+                        "createTitle":  "New service record",
+                        "saving":  "Saving...",
+                        "saveService":  "Save service record",
+                        "information":  "Service information",
+                        "serviceType":  "Service type *",
+                        "serviceDate":  "Service date *",
+                        "mileage":  "Mileage (km) *",
+                        "description":  "Description",
+                        "cost":  "Cost (€)",
+                        "placeholders":  {
+                                             "date":  "YYYY-MM-DD",
+                                             "mileage":  "For example, 185000",
+                                             "description":  "What work was carried out?",
+                                             "cost":  "For example, 250.00"
+                                         }
+                    },
+    "serviceDetails":  {
+                           "deleteSuccess":  "Service record deleted",
+                           "deleteSuccessMessage":  "The service record has been deleted successfully.",
+                           "deleteError":  "Unable to delete service record",
+                           "deleteErrorMessage":  "The service record could not be deleted.",
+                           "deleteTitle":  "Delete service record",
+                           "deleteConfirmation":  "Are you sure you want to delete \"{{title}}\"?\n\nThis action cannot be undone.",
+                           "noDescription":  "No description provided.",
+                           "deleting":  "Deleting...",
+                           "deleteService":  "Delete service record",
+                           "notFound":  "The service record could not be found.",
+                           "title":  "Service details",
+                           "date":  "Date",
+                           "cost":  "Cost",
+                           "workshop":  "Workshop",
+                           "notes":  "Notes",
+                           "editService":  "Edit service record"
+                       }
 }

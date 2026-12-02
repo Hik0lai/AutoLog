@@ -1,5 +1,6 @@
 
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import {
   View,
@@ -17,30 +18,18 @@ import spacing from '../../../constants/spacing';
 import typography from '../../../constants/typography';
 
 import CustomAlert from '../../../components/common/CustomAlert';
+import { formatDate, formatMileage } from '../../../utils/reminderUtils';
+import { formatCurrency } from '../../../utils/currencyUtils';
 
 import {
   deleteServiceRecord,
 } from '../../../services/serviceRecordService';
 
-function formatDate(date) {
-  if (!date) return 'Не е посочена';
 
-  const parts = date.split('-');
 
-  if (parts.length !== 3) return date;
-
-  return `${parts[2]}.${parts[1]}.${parts[0]}`;
-}
-
-function formatMileage(mileage) {
-  return `${Number(mileage || 0).toLocaleString('bg-BG')} км`;
-}
-
-function formatCost(cost) {
-  return `${Number(cost || 0).toFixed(2)} лв.`;
-}
 
 function DetailRow({ icon, label, value, isLast = false }) {
+  const { t } = useTranslation();
   return (
     <View
       style={[
@@ -64,7 +53,7 @@ function DetailRow({ icon, label, value, isLast = false }) {
           value !== undefined &&
           value !== ''
             ? String(value)
-            : 'Не е посочено'}
+            : t('garage.notSpecified')}
         </Text>
       </View>
     </View>
@@ -72,6 +61,7 @@ function DetailRow({ icon, label, value, isLast = false }) {
 }
 
 export default function ServiceDetailsScreen({ route, navigation }) {
+  const { t } = useTranslation();
   const record = route.params?.record;
   const vehicle = route.params?.vehicle;
 
@@ -82,7 +72,7 @@ export default function ServiceDetailsScreen({ route, navigation }) {
     title: '',
     message: '',
     type: 'info',
-    confirmText: 'Разбрах',
+    confirmText: t('common.understood'),
     cancelText: undefined,
     onConfirm: null,
   });
@@ -114,10 +104,10 @@ export default function ServiceDetailsScreen({ route, navigation }) {
 
       setAlert({
         visible: true,
-        title: 'Успешно изтриване',
-        message: 'Обслужването беше изтрито успешно.',
+        title: t('serviceDetails.deleteSuccess'),
+        message: t('serviceDetails.deleteSuccessMessage'),
         type: 'success',
-        confirmText: 'OK',
+        confirmText: t('common.understood'),
         cancelText: undefined,
         onConfirm: () => {
           hideAlert();
@@ -129,12 +119,11 @@ export default function ServiceDetailsScreen({ route, navigation }) {
 
       setAlert({
         visible: true,
-        title: 'Грешка при изтриване',
+        title: t('serviceDetails.deleteError'),
         message:
-          error?.message ||
-          'Неуспешно изтриване на обслужването.',
+          t('serviceDetails.deleteErrorMessage'),
         type: 'error',
-        confirmText: 'Разбрах',
+        confirmText: t('common.understood'),
         cancelText: undefined,
         onConfirm: hideAlert,
       });
@@ -148,14 +137,15 @@ export default function ServiceDetailsScreen({ route, navigation }) {
 
     setAlert({
       visible: true,
-      title: 'Изтриване на обслужване',
-      message:
-        `Сигурен ли си, че искаш да изтриеш ` +
-        `„${record.title}“?\n\n` +
-        'Това действие не може да бъде отменено.',
+      title: t('serviceDetails.deleteTitle'),
+      message: t('serviceDetails.deleteConfirmation', {
+        title: t('serviceCategories.' + record.category, {
+          defaultValue: record.title,
+        }),
+      }),
       type: 'warning',
-      confirmText: 'Изтрий',
-      cancelText: 'Отказ',
+      confirmText: t('common.delete'),
+      cancelText: t('common.cancel'),
       onConfirm: handleDelete,
     });
   };
@@ -164,14 +154,14 @@ export default function ServiceDetailsScreen({ route, navigation }) {
     return (
       <View style={styles.container}>
         <Text style={styles.errorText}>
-          Сервизният запис не е намерен.
+          {t('serviceDetails.notFound')}
         </Text>
 
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => navigation.goBack()}
         >
-          <Text style={styles.backButtonText}>Назад</Text>
+          <Text style={styles.backButtonText}>{t('common.back')}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -198,7 +188,7 @@ export default function ServiceDetailsScreen({ route, navigation }) {
           </TouchableOpacity>
 
           <Text style={styles.headerTitle}>
-            Детайли за обслужването
+            {t('serviceDetails.title')}
           </Text>
 
           <View style={styles.headerSpacer} />
@@ -214,11 +204,11 @@ export default function ServiceDetailsScreen({ route, navigation }) {
           </View>
 
           <Text style={styles.serviceTitle}>
-            {record.title}
+            {t('serviceCategories.' + record.category, { defaultValue: record.title })}
           </Text>
 
           <Text style={styles.serviceDate}>
-            {formatDate(record.service_date)}
+            {formatDate(record.service_date) || t('garage.notSpecified')}
           </Text>
 
           {vehicle && (
@@ -229,50 +219,50 @@ export default function ServiceDetailsScreen({ route, navigation }) {
         </View>
 
         <Text style={styles.sectionTitle}>
-          Информация за обслужването
+          {t('serviceForm.information')}
         </Text>
 
         <View style={styles.detailsCard}>
           <DetailRow
             icon="calendar-outline"
-            label="Дата"
-            value={formatDate(record.service_date)}
+            label={t('serviceDetails.date')}
+            value={formatDate(record.service_date) || t('garage.notSpecified')}
           />
 
           <DetailRow
             icon="speedometer-outline"
-            label="Пробег"
-            value={formatMileage(record.mileage)}
+            label={t('vehicleDetails.mileage')}
+            value={formatMileage(record.mileage || 0)}
           />
 
           <DetailRow
             icon="cash-outline"
-            label="Стойност"
-            value={formatCost(record.cost)}
+            label={t('serviceDetails.cost')}
+            value={formatCurrency(record.cost)}
           />
 
           <DetailRow
             icon="business-outline"
-            label="Сервиз"
+            label={t('serviceDetails.workshop')}
             value={record.workshop}
             isLast
           />
         </View>
 
         <Text style={styles.sectionTitle}>
-          Описание
+          {t('serviceForm.description')}
         </Text>
 
         <View style={styles.descriptionCard}>
           <Text style={styles.descriptionText}>
-            {record.description || 'Няма добавено описание.'}
+            {record.description || t('serviceDetails.noDescription')}
           </Text>
         </View>
 
         {record.notes ? (
           <>
             <Text style={styles.sectionTitle}>
-              Бележки
+              {t('serviceDetails.notes')}
             </Text>
 
             <View style={styles.descriptionCard}>
@@ -296,7 +286,7 @@ export default function ServiceDetailsScreen({ route, navigation }) {
           />
 
           <Text style={styles.editButtonText}>
-            Редактирай обслужването
+            {t('serviceDetails.editService')}
           </Text>
         </TouchableOpacity>
 
@@ -324,8 +314,8 @@ export default function ServiceDetailsScreen({ route, navigation }) {
 
           <Text style={styles.deleteButtonText}>
             {deleting
-              ? 'Изтриване...'
-              : 'Изтрий обслужването'}
+              ? t('serviceDetails.deleting')
+              : t('serviceDetails.deleteService')}
           </Text>
         </TouchableOpacity>
       </ScrollView>

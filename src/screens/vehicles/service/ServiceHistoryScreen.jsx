@@ -1,5 +1,6 @@
 
 import { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   View,
   Text,
@@ -18,6 +19,8 @@ import spacing from '../../../constants/spacing';
 import typography from '../../../constants/typography';
 
 import { getServiceRecords } from '../../../services/serviceRecordService';
+import { formatDate, formatMileage, getAppLocale } from '../../../utils/reminderUtils';
+import { formatCurrency } from '../../../utils/currencyUtils';
 
 const SERVICE_ICONS = {
   oil: 'water-outline',
@@ -29,25 +32,11 @@ const SERVICE_ICONS = {
   other: 'document-text-outline',
 };
 
-function formatDate(date) {
-  if (!date) return 'Няма дата';
 
-  const parts = date.split('-');
 
-  if (parts.length !== 3) return date;
-
-  return `${parts[2]}.${parts[1]}.${parts[0]}`;
-}
-
-function formatMileage(mileage) {
-  return `${Number(mileage || 0).toLocaleString('bg-BG')} км`;
-}
-
-function formatCost(cost) {
-  return `${Number(cost || 0).toFixed(2)} лв.`;
-}
 
 export default function ServiceHistoryScreen({ route, navigation }) {
+  const { t } = useTranslation();
   const vehicle = route.params?.vehicle;
 
   const [records, setRecords] = useState([]);
@@ -62,7 +51,7 @@ export default function ServiceHistoryScreen({ route, navigation }) {
       async function loadRecords() {
         if (!vehicle?.id) {
           if (active) {
-            setError('Не е избран автомобил.');
+            setError(t('serviceHistory.noVehicle'));
             setLoading(false);
           }
           return;
@@ -82,7 +71,7 @@ export default function ServiceHistoryScreen({ route, navigation }) {
 
           if (active) {
             setError(
-              err?.message || 'Неуспешно зареждане на обслужванията.'
+              t('serviceHistory.loadError')
             );
           }
         } finally {
@@ -97,7 +86,7 @@ export default function ServiceHistoryScreen({ route, navigation }) {
       return () => {
         active = false;
       };
-    }, [vehicle?.id])
+    }, [vehicle?.id, t])
   );
 
   const handleRefresh = async () => {
@@ -111,7 +100,7 @@ export default function ServiceHistoryScreen({ route, navigation }) {
 
       setRecords(data);
     } catch (err) {
-      setError(err?.message || 'Грешка при обновяване.');
+      setError(t('serviceHistory.refreshError'));
     } finally {
       setRefreshing(false);
     }
@@ -152,7 +141,7 @@ export default function ServiceHistoryScreen({ route, navigation }) {
         </TouchableOpacity>
 
         <Text style={styles.headerTitle}>
-          Сервизна история
+          {t('vehicleDetails.serviceHistory')}
         </Text>
 
         <View style={styles.headerSpacer} />
@@ -182,12 +171,12 @@ export default function ServiceHistoryScreen({ route, navigation }) {
       {/* Section heading */}
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>
-          Обслужвания
+          {t('serviceHistory.records')}
         </Text>
 
         <View style={styles.countBadge}>
           <Text style={styles.countText}>
-            {records.length}
+            {records.length.toLocaleString(getAppLocale())}
           </Text>
         </View>
       </View>
@@ -201,7 +190,7 @@ export default function ServiceHistoryScreen({ route, navigation }) {
           />
 
           <Text style={styles.statusText}>
-            Зареждане на обслужванията...
+            {t('serviceHistory.loading')}
           </Text>
         </View>
       ) : error ? (
@@ -222,7 +211,7 @@ export default function ServiceHistoryScreen({ route, navigation }) {
             onPress={handleRefresh}
           >
             <Text style={styles.retryText}>
-              Опитай отново
+              {t('common.retry')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -238,12 +227,11 @@ export default function ServiceHistoryScreen({ route, navigation }) {
           </View>
 
           <Text style={styles.emptyTitle}>
-            Все още няма обслужвания
+            {t('serviceHistory.emptyTitle')}
           </Text>
 
           <Text style={styles.emptyDescription}>
-            Добави първото обслужване, за да започнеш
-            да следиш сервизната история на автомобила.
+            {t('serviceHistory.emptyDescription')}
           </Text>
         </View>
       ) : (
@@ -269,11 +257,11 @@ export default function ServiceHistoryScreen({ route, navigation }) {
 
               <View style={styles.recordHeading}>
                 <Text style={styles.recordTitle}>
-                  {record.title}
+                  {t('serviceCategories.' + record.category, { defaultValue: record.title })}
                 </Text>
 
                 <Text style={styles.recordDate}>
-                  {formatDate(record.service_date)}
+                  {formatDate(record.service_date) || t('serviceHistory.noDate')}
                 </Text>
               </View>
 
@@ -293,7 +281,7 @@ export default function ServiceHistoryScreen({ route, navigation }) {
                 />
 
                 <Text style={styles.detailText}>
-                  {formatMileage(record.mileage)}
+                  {formatMileage(record.mileage || 0)}
                 </Text>
               </View>
 
@@ -305,7 +293,7 @@ export default function ServiceHistoryScreen({ route, navigation }) {
                 />
 
                 <Text style={styles.detailText}>
-                  {formatCost(record.cost)}
+                  {formatCurrency(record.cost)}
                 </Text>
               </View>
             </View>
@@ -334,7 +322,7 @@ export default function ServiceHistoryScreen({ route, navigation }) {
         />
 
         <Text style={styles.addButtonText}>
-          Добави обслужване
+          {t('serviceHistory.addService')}
         </Text>
       </TouchableOpacity>
     </ScrollView>
