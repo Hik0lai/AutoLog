@@ -49,6 +49,7 @@ export default function ServiceFormScreen({ route, navigation }) {
   const { t } = useTranslation();
   const vehicle = route.params?.vehicle;
   const record = route.params?.record;
+  const returnToDetails = route.params?.returnToDetails;
 
   const isEditing = Boolean(record?.id);
 
@@ -185,11 +186,9 @@ export default function ServiceFormScreen({ route, navigation }) {
     try {
       setSaving(true);
 
-      if (isEditing) {
-        await updateServiceRecord(record.id, formData);
-      } else {
-        await createServiceRecord(vehicle, formData);
-      }
+      const savedRecord = isEditing
+        ? await updateServiceRecord(record.id, formData)
+        : await createServiceRecord(vehicle, formData);
 
       showAlert(
         isEditing
@@ -200,7 +199,12 @@ export default function ServiceFormScreen({ route, navigation }) {
           : t('serviceForm.createSuccessMessage'),
         'success',
         () => {
-          if (isEditing) {
+          if (isEditing && returnToDetails) {
+            navigation.popTo('ServiceDetails', {
+              record: savedRecord,
+              vehicle,
+            });
+          } else if (isEditing) {
             navigation.pop(2);
           } else {
             navigation.goBack();

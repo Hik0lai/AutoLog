@@ -272,8 +272,6 @@ function ExpenseCard({ expense, onPress }) {
 
   const isService = expense.source === 'service';
 
-  const Card = isService ? View : TouchableOpacity;
-
   const fuelLabel = getFuelLabel(
     expense.fuel_type,
     t
@@ -285,16 +283,12 @@ function ExpenseCard({ expense, onPress }) {
   );
 
   return (
-    <Card
+    <TouchableOpacity
       style={styles.expenseCard}
-      {...(!isService
-        ? {
-            onPress,
-            activeOpacity: 0.8,
-            accessibilityRole: 'button',
-            accessibilityLabel: getExpenseTitle(expense, t),
-          }
-        : {})}
+      onPress={onPress}
+      activeOpacity={0.8}
+      accessibilityRole="button"
+      accessibilityLabel={getExpenseTitle(expense, t)}
     >
       <View style={styles.expenseMainRow}>
         <View
@@ -335,13 +329,11 @@ function ExpenseCard({ expense, onPress }) {
           {formatCurrency(expense.amount)}
         </Text>
 
-        {!isService && (
-          <Ionicons
-            name="chevron-forward"
-            size={19}
-            color={colors.textSecondary}
-          />
-        )}
+        <Ionicons
+          name="chevron-forward"
+          size={19}
+          color={colors.textSecondary}
+        />
       </View>
 
       {expense.category === 'fuel' && (
@@ -406,7 +398,7 @@ function ExpenseCard({ expense, onPress }) {
           </Text>
         </View>
       )}
-    </Card>
+    </TouchableOpacity>
   );
 }
 
@@ -863,11 +855,19 @@ export default function ExpensesScreen({ navigation }) {
           <ExpenseCard
             key={expense.uniqueKey}
             expense={expense}
-            onPress={() =>
+            onPress={() => {
+              if (expense.source === 'service') {
+                navigation.navigate('ServiceDetails', {
+                  record: expense.serviceRecord,
+                  vehicle: expense.vehicle,
+                });
+                return;
+              }
+
               navigation.navigate('ExpenseDetails', {
                 expenseId: expense.id,
-              })
-            }
+              });
+            }}
           />
         ))
       )}

@@ -226,6 +226,7 @@ export async function getCombinedExpenses(userId) {
       updated_at: record.updated_at,
 
       source: 'service',
+      serviceRecord: record,
       uniqueKey: `service-${record.id}`,
     })
   );

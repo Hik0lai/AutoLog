@@ -110,7 +110,7 @@ Supabase persists the session in AsyncStorage and is configured to refresh token
 | `MainTabNavigator` — `Начало` (Home) | `DashboardScreen` |
 | `Гараж` (Garage) — `GarageStackNavigator` | `Vehicles` → `VehiclesScreen`; `VehicleForm` → `VehicleFormScreen`; `VehicleDetails` → `VehicleDetailsScreen`; `ServiceHistory` → `ServiceHistoryScreen`; `ServiceForm` → `ServiceFormScreen`; `ServiceDetails` → `ServiceDetailsScreen` |
 | `Напомняния` (Reminders) — `RemindersStackNavigator` | `RemindersList` → `RemindersScreen`; `ReminderForm` → `ReminderFormScreen`; `ReminderDetails` → `ReminderDetailsScreen` |
-| `Разходи` (Expenses) — `ExpensesStackNavigator` | `ExpensesList` → `ExpensesScreen`; `ExpenseForm` → `ExpenseFormScreen`; `ExpenseDetails` → `ExpenseDetailsScreen` |
+| `Разходи` (Expenses) — `ExpensesStackNavigator` | `ExpensesList` → `ExpensesScreen`; `ExpenseForm` → `ExpenseFormScreen`; `ExpenseDetails` → `ExpenseDetailsScreen`; shared `ServiceDetails` and `ServiceForm` routes |
 | `MainTabNavigator` — `Профил` (Profile) | `ProfileScreen` |
 
 The four details screens are dynamic. Service History is also scoped to a selected vehicle. Form routes use optional record parameters to switch from creation to editing.
@@ -122,7 +122,7 @@ The four details screens are dynamic. Service History is also scoped to a select
 | Vehicles | Browse vehicles with brand, model, registration and mileage. Tap a vehicle to see its photo, specifications and service history. | `Vehicles` sends `{ vehicle }` to `VehicleDetails`. |
 | Service history | Browse one vehicle's service records, including service type, date and cost. Tap a record to view details. | `VehicleDetails` sends `{ vehicle }` to `ServiceHistory`. The list sends `{ record, vehicle }` to `ServiceDetails`. |
 | Reminders | Filter active, completed or all reminders. Tap a reminder to view its vehicle, deadlines and status. | `RemindersList` sends `{ reminderId }` to `ReminderDetails`, which fetches the selected record. |
-| Expenses | Review totals and filter by vehicle, period and category. Tap an ordinary expense to view its amount, date and fuel details where applicable. Service costs appear as read-only rows in this list. | `ExpensesList` sends `{ expenseId }` to `ExpenseDetails`, which fetches the selected record. |
+| Expenses | Review totals and filter by vehicle, period and category. Tap an ordinary expense to view its details, or tap a row marked “From service history” to open the original service record in the Expenses tab. | `ExpensesList` sends `{ expenseId }` to `ExpenseDetails` or the original `{ record, vehicle }` to `ServiceDetails`. |
 
 Dashboard's Recent Activity also opens expense details with `{ expenseId }` or service details with `{ record, vehicle }`.
 
@@ -141,9 +141,9 @@ Dashboard's Recent Activity also opens expense details with `{ expenseId }` or s
 | Vehicles | Load the Garage list and refresh the selected vehicle's details. | Add a vehicle or edit its data and photo. | Delete the vehicle from its details screen after confirmation. |
 | Service records | Load the selected vehicle's service history. | Add or edit a dated service entry with mileage and optional cost and description. | Delete from service details after confirmation. |
 | Reminders | Load the reminder list and fetch details by ID. | Add or edit a reminder. Mark it completed or reactivate it from details. | Delete from reminder details after confirmation. |
-| Expenses | Load expenses and service costs together and fetch ordinary expense details by ID. | Add or edit an expense, including fuel or charging entries. Edit service costs through Service History. | Delete from expense details after confirmation. |
+| Expenses | Load expenses and service costs together and fetch ordinary expense details by ID. | Add or edit an ordinary expense, including fuel or charging entries. Edit a service-origin row through its service details. Saving updates the original service record and returns to its updated details. | Delete from the corresponding details screen after confirmation. Service-origin deletion removes the original service record. |
 
-After a successful save or delete, lists fetch data again when they regain focus. Pull down in Vehicles, Service History, Reminders or Expenses to request fresh data. Loading indicators show progress during fetches or refreshes. Errors appear in alerts or dedicated error states, depending on the screen.
+After a successful save or delete, lists fetch data again when they regain focus. Expenses recalculates totals and preserves the selected filters when returning from service details. Pull down in Vehicles, Service History, Reminders or Expenses to request fresh data. Loading indicators show progress during fetches or refreshes. Errors appear in alerts or dedicated error states, depending on the screen.
 
 ### 8. Forms & Validation
 
