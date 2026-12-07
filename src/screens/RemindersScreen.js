@@ -17,7 +17,8 @@ import { useFocusEffect } from '@react-navigation/native';
 
 import colors from '../constants/colors';
 import spacing from '../constants/spacing';
-import typography from '../constants/typography';
+import mainTabLayout from '../constants/mainTabLayout';
+import typography, { screenIntro, screenTitle } from '../constants/typography';
 
 import { useAuth } from '../context/AuthContext';
 import { getReminders } from '../services/reminderService';
@@ -152,11 +153,11 @@ export default function RemindersScreen({ navigation }) {
       {/* Header */}
       <View style={styles.header}>
         <View style={styles.headerText}>
-          <Text style={styles.subtitle}>
+          <Text style={screenIntro}>
             {t('dashboard.title')}
           </Text>
 
-          <Text style={styles.title}>
+          <Text style={screenTitle}>
             {t('navigation.reminders')}
           </Text>
         </View>
@@ -449,7 +450,7 @@ const styles = StyleSheet.create({
   },
 
   content: {
-    padding: spacing.lg,
+    ...mainTabLayout.content,
     paddingBottom: spacing.xxxl,
   },
 
@@ -460,21 +461,8 @@ const styles = StyleSheet.create({
   },
 
   headerText: {
+    ...mainTabLayout.headerText,
     flex: 1,
-  },
-
-  subtitle: {
-    color: colors.textSecondary,
-    fontSize: typography.sizes.xs,
-    fontWeight: '700',
-    letterSpacing: 1.5,
-    marginBottom: spacing.xs,
-  },
-
-  title: {
-    color: colors.text,
-    fontSize: typography.sizes.xl,
-    fontWeight: '700',
   },
 
   headerIcon: {

@@ -14,7 +14,8 @@ import { useFocusEffect } from '@react-navigation/native';
 
 import colors from '../constants/colors';
 import spacing from '../constants/spacing';
-import typography from '../constants/typography';
+import mainTabLayout from '../constants/mainTabLayout';
+import typography, { screenIntro, screenTitle } from '../constants/typography';
 
 import { useAuth } from '../context/AuthContext';
 import { getVehicles } from '../services/vehicleService';
@@ -668,12 +669,12 @@ export default function ExpensesScreen({ navigation }) {
       }
     >
       <View style={styles.header}>
-        <View>
-          <Text style={styles.subtitle}>
+        <View style={styles.headerText}>
+          <Text style={screenIntro}>
             {t('dashboard.title')}
           </Text>
 
-          <Text style={styles.title}>
+          <Text style={screenTitle}>
             {t('navigation.expenses')}
           </Text>
         </View>
@@ -881,8 +882,7 @@ const styles = StyleSheet.create({
   },
 
   content: {
-    padding: spacing.lg,
-    paddingTop: spacing.xl,
+    ...mainTabLayout.content,
     paddingBottom: spacing.xxxl,
   },
 
@@ -908,26 +908,19 @@ const styles = StyleSheet.create({
 
   header: {
     flexDirection: 'row',
+    gap: spacing.sm,
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: spacing.xl,
   },
 
-  subtitle: {
-    color: colors.primary,
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 1.5,
-    marginBottom: 5,
-  },
-
-  title: {
-    color: colors.text,
-    fontSize: 30,
-    fontWeight: '700',
+  headerText: {
+    ...mainTabLayout.headerText,
+    flexShrink: 1,
   },
 
   addButton: {
+    maxWidth: '55%',
     flexDirection: 'row',
     minHeight: 50,
     paddingHorizontal: 14,
@@ -939,6 +932,7 @@ const styles = StyleSheet.create({
   },
 
   addButtonText: {
+    flexShrink: 1,
     color: '#FFFFFF',
     fontSize: 14,
     fontWeight: '700',

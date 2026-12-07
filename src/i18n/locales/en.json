@@ -30,7 +30,7 @@
                    },
     "profile":  {
                     "title":  "Profile",
-                    "subtitle":  "MY AUTOLOG",
+                    "subtitle":  "My AutoLog",
                     "description":  "Manage your account and application settings.",
                     "account":  "My account",
                     "noEmail":  "No email available",

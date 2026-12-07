@@ -21,7 +21,8 @@ import {
 
 import colors from '../constants/colors';
 import spacing from '../constants/spacing';
-import typography from '../constants/typography';
+import mainTabLayout from '../constants/mainTabLayout';
+import typography, { screenIntro, screenTitle } from '../constants/typography';
 
 import { useAuth } from '../context/AuthContext';
 import { getVehicles } from '../services/vehicleService';
@@ -294,12 +295,12 @@ export default function DashboardScreen() {
     >
       {/* Header */}
       <View style={styles.header}>
-        <View>
-          <Text style={styles.greeting}>
+        <View style={styles.headerText}>
+          <Text style={screenIntro}>
             {t('dashboard.greeting')}
           </Text>
 
-          <Text style={styles.title}>
+          <Text style={screenTitle}>
             {t('dashboard.title')}
           </Text>
         </View>
@@ -840,28 +841,21 @@ const styles = StyleSheet.create({
   },
 
   content: {
-    padding: spacing.lg,
-    paddingTop: spacing.xxl,
+    ...mainTabLayout.content,
     paddingBottom: spacing.xxxl,
   },
 
   header: {
     flexDirection: 'row',
+    gap: spacing.sm,
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: spacing.xxl,
   },
 
-  greeting: {
-    color: colors.textSecondary,
-    fontSize: typography.sizes.sm,
-  },
-
-  title: {
-    color: colors.text,
-    fontSize: typography.sizes.title,
-    fontWeight: typography.weights.bold,
-    marginTop: spacing.xs,
+  headerText: {
+    ...mainTabLayout.headerText,
+    flexShrink: 1,
   },
 
   profileButton: {

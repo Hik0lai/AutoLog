@@ -1,3 +1,6 @@
+import colors from './colors';
+import spacing from './spacing';
+
 
 const typography = {
   sizes: {
@@ -17,6 +20,23 @@ const typography = {
     semibold: '600',
     bold: '700',
   },
+};
+
+export const screenIntro = {
+  color: colors.textSubtle,
+  fontSize: typography.sizes.sm,
+  fontWeight: typography.weights.regular,
+  letterSpacing: 0,
+  lineHeight: 20,
+  marginBottom: spacing.xs,
+};
+
+export const screenTitle = {
+  color: colors.textHeading,
+  fontSize: typography.sizes.title,
+  fontWeight: typography.weights.bold,
+  letterSpacing: 0,
+  lineHeight: 34,
 };
 
 export default typography;

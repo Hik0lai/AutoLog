@@ -20,7 +20,7 @@ import { useTranslation } from 'react-i18next';
 
 import colors from '../../constants/colors';
 import spacing from '../../constants/spacing';
-import typography from '../../constants/typography';
+import typography, { screenTitle } from '../../constants/typography';
 
 import { useAuth } from '../../context/AuthContext';
 
@@ -421,7 +421,7 @@ export default function VehicleFormScreen({ route, navigation }) {
           </TouchableOpacity>
 
           <View style={styles.headerTextContainer}>
-            <Text style={styles.headerTitle}>
+            <Text style={screenTitle}>
               {isEditing
                 ? t('vehicleForm.editTitle')
                 : t('vehicleForm.createTitle')}
@@ -701,12 +701,6 @@ const styles = StyleSheet.create({
 
   headerTextContainer: {
     flex: 1,
-  },
-
-  headerTitle: {
-    color: colors.text,
-    fontSize: typography.sizes.xl,
-    fontWeight: '700',
   },
 
   headerSubtitle: {

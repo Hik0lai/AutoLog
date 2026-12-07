@@ -15,7 +15,8 @@ import { useTranslation } from 'react-i18next';
 
 import colors from '../../constants/colors';
 import spacing from '../../constants/spacing';
-import typography from '../../constants/typography';
+import mainTabLayout from '../../constants/mainTabLayout';
+import typography, { screenIntro, screenTitle } from '../../constants/typography';
 import { useAuth } from '../../context/AuthContext';
 import { getVehicles } from '../../services/vehicleService';
 import { formatMileage } from '../../utils/reminderUtils';
@@ -162,12 +163,12 @@ export default function VehiclesScreen({ navigation }) {
       }
     >
       <View style={styles.header}>
-        <View>
-          <Text style={styles.subtitle}>
-            {t('dashboard.title').toUpperCase()}
+        <View style={styles.headerText}>
+          <Text style={screenIntro}>
+            {t('dashboard.title')}
           </Text>
 
-          <Text style={styles.title}>
+          <Text style={screenTitle}>
             {t('dashboard.garage')}
           </Text>
         </View>
@@ -266,29 +267,21 @@ const styles = StyleSheet.create({
   },
 
   content: {
-    padding: spacing.lg,
+    ...mainTabLayout.content,
     paddingBottom: spacing.xxxl,
     flexGrow: 1,
   },
 
   header: {
     flexDirection: 'row',
+    gap: spacing.sm,
     justifyContent: 'space-between',
     alignItems: 'center',
   },
 
-  subtitle: {
-    color: colors.primary,
-    fontSize: typography.sizes.xs,
-    fontWeight: '700',
-    letterSpacing: 1.5,
-    marginBottom: spacing.xs,
-  },
-
-  title: {
-    color: colors.text,
-    fontSize: typography.sizes.title,
-    fontWeight: '700',
+  headerText: {
+    ...mainTabLayout.headerText,
+    flexShrink: 1,
   },
 
   countBadge: {

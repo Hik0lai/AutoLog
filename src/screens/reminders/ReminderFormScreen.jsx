@@ -21,7 +21,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 
 import colors from '../../constants/colors';
 import spacing from '../../constants/spacing';
-import typography from '../../constants/typography';
+import typography, { screenIntro, screenTitle } from '../../constants/typography';
 
 import { useAuth } from '../../context/AuthContext';
 
@@ -521,11 +521,11 @@ export default function ReminderFormScreen({
             </TouchableOpacity>
 
             <View style={styles.headerContent}>
-              <Text style={styles.subtitle}>
+              <Text style={screenIntro}>
                 {t('dashboard.title')}
               </Text>
 
-              <Text style={styles.title}>
+              <Text style={screenTitle}>
                 {isEditing
                   ? t('reminderForm.editTitle')
                   : t('reminderForm.createTitle')}
@@ -1026,20 +1026,6 @@ const styles = StyleSheet.create({
 
   headerContent: {
     flex: 1,
-  },
-
-  subtitle: {
-    color: colors.textSecondary,
-    fontSize: typography.sizes.xs,
-    fontWeight: '700',
-    letterSpacing: 1.5,
-    marginBottom: spacing.xs,
-  },
-
-  title: {
-    color: colors.text,
-    fontSize: typography.sizes.xl,
-    fontWeight: '700',
   },
 
   description: {

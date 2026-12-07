@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
 } from 'react-native';
 
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 
 import RootNavigator from './src/navigation/RootNavigator';
@@ -57,44 +57,58 @@ export default function App() {
     <SafeAreaProvider>
       <StatusBar style="light" />
 
-      {!isReady ? (
-        <View style={styles.loadingContainer}>
-          <Text style={styles.appTitle}>AutoLog</Text>
+      <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
+        <View style={styles.contentViewport}>
+          {!isReady ? (
+            <View style={styles.loadingContainer}>
+              <Text style={styles.appTitle}>AutoLog</Text>
 
-          {initializationError ? (
-            <>
-              <Text style={styles.errorText}>
-                {startupMessages.error}
-              </Text>
+              {initializationError ? (
+                <>
+                  <Text style={styles.errorText}>
+                    {startupMessages.error}
+                  </Text>
 
-              <TouchableOpacity
-                style={styles.retryButton}
-                onPress={() =>
-                  setRetryCount((previous) => previous + 1)
-                }
-              >
-                <Text style={styles.retryButtonText}>
-                  {startupMessages.retry}
-                </Text>
-              </TouchableOpacity>
-            </>
+                  <TouchableOpacity
+                    style={styles.retryButton}
+                    onPress={() =>
+                      setRetryCount((previous) => previous + 1)
+                    }
+                  >
+                    <Text style={styles.retryButtonText}>
+                      {startupMessages.retry}
+                    </Text>
+                  </TouchableOpacity>
+                </>
+              ) : (
+                <ActivityIndicator
+                  size="large"
+                  color={colors.primary}
+                />
+              )}
+            </View>
           ) : (
-            <ActivityIndicator
-              size="large"
-              color={colors.primary}
-            />
+            <AuthProvider>
+              <RootNavigator />
+            </AuthProvider>
           )}
         </View>
-      ) : (
-        <AuthProvider>
-          <RootNavigator />
-        </AuthProvider>
-      )}
+      </SafeAreaView>
     </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+
+  contentViewport: {
+    flex: 1,
+    overflow: 'hidden',
+  },
+
   loadingContainer: {
     flex: 1,
     backgroundColor: colors.background,

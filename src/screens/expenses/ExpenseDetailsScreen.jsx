@@ -29,6 +29,7 @@ import {
 
 import colors from '../../constants/colors';
 import spacing from '../../constants/spacing';
+import { screenIntro, screenTitle } from '../../constants/typography';
 
 import { useAuth } from '../../context/AuthContext';
 import CustomAlert from '../../components/common/CustomAlert';
@@ -349,11 +350,11 @@ export default function ExpenseDetailsScreen({
           </TouchableOpacity>
 
           <View style={styles.headerText}>
-            <Text style={styles.subtitle}>
+            <Text style={screenIntro}>
               {t('dashboard.title')}
             </Text>
 
-            <Text style={styles.title}>
+            <Text style={screenTitle}>
               {t('expenseDetails.title')}
             </Text>
           </View>
@@ -605,20 +606,6 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-
-  subtitle: {
-    color: colors.primary,
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 1.5,
-    marginBottom: 5,
-  },
-
-  title: {
-    color: colors.text,
-    fontSize: 23,
-    fontWeight: '700',
   },
 
   summaryCard: {

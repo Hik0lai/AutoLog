@@ -11,7 +11,9 @@ const colors = {
   danger: '#EF5B64',
 
   text: '#F4F7FB',
+  textHeading: '#F9FAFB',
   textSecondary: '#AAB4C3',
+  textSubtle: '#9CA3AF',
 
   border: '#353D4A',
 };

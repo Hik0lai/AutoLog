@@ -13,10 +13,12 @@ import {
 
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import colors from '../constants/colors';
 import spacing from '../constants/spacing';
-import typography from '../constants/typography';
+import mainTabLayout from '../constants/mainTabLayout';
+import typography, { screenIntro, screenTitle } from '../constants/typography';
 
 import { useAuth } from '../context/AuthContext';
 import CustomAlert from '../components/common/CustomAlert';
@@ -282,11 +284,11 @@ export default function ProfileScreen() {
       >
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.subtitle}>
+          <Text style={screenIntro}>
             {t('profile.subtitle')}
           </Text>
 
-          <Text style={styles.title}>
+          <Text style={screenTitle}>
             {t('profile.title')}
           </Text>
 
@@ -465,7 +467,10 @@ export default function ProfileScreen() {
         onRequestClose={closeLanguageModal}
         statusBarTranslucent
       >
-        <View style={styles.modalOverlay}>
+        <SafeAreaView
+          edges={['top', 'left', 'right']}
+          style={styles.modalOverlay}
+        >
           <Pressable
             style={StyleSheet.absoluteFill}
             onPress={closeLanguageModal}
@@ -569,7 +574,7 @@ export default function ProfileScreen() {
               </Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </SafeAreaView>
       </Modal>
 
       <CustomAlert
@@ -597,27 +602,12 @@ const styles = StyleSheet.create({
   },
 
   content: {
-    padding: spacing.lg,
-    paddingTop: spacing.xl,
+    ...mainTabLayout.content,
     paddingBottom: spacing.xxxl,
   },
 
   header: {
     marginBottom: spacing.xl,
-  },
-
-  subtitle: {
-    color: colors.primary,
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 1.5,
-    marginBottom: 5,
-  },
-
-  title: {
-    color: colors.text,
-    fontSize: 30,
-    fontWeight: '700',
   },
 
   description: {
