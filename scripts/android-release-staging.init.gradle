@@ -1,0 +1,16 @@
+gradle.beforeProject { project ->
+    ['com.android.application', 'com.android.library'].each { pluginId ->
+        project.pluginManager.withPlugin(pluginId) {
+            project.extensions.getByName('androidComponents').finalizeDsl { dsl ->
+                if (project.path == ':app' || dsl.externalNativeBuild.cmake.path != null) {
+                    def stagingRoot = System.getenv('AUTOLOG_CMAKE_STAGE')
+                    if (!stagingRoot) {
+                        throw new GradleException('Set AUTOLOG_CMAKE_STAGE before applying the AutoLog staging script.')
+                    }
+                    def modulePath = project.path.substring(1).replace(':', '-')
+                    dsl.externalNativeBuild.cmake.buildStagingDirectory = new File(stagingRoot, modulePath)
+                }
+            }
+        }
+    }
+}
