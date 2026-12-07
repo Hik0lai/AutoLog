@@ -172,17 +172,18 @@ export default function VehicleFormScreen({ route, navigation }) {
     if (loading) return;
 
     try {
-      const permission =
-        await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (Platform.OS === 'ios') {
+        const permission =
+          await ImagePicker.requestMediaLibraryPermissionsAsync();
 
-      if (!permission.granted) {
-        showAlert({
-          title: t('vehicleForm.permissionRequired'),
-          message:
-            t('vehicleForm.galleryPermission'),
-          type: 'warning',
-        });
-        return;
+        if (!permission.granted) {
+          showAlert({
+            title: t('vehicleForm.permissionRequired'),
+            message: t('vehicleForm.galleryPermission'),
+            type: 'warning',
+          });
+          return;
+        }
       }
 
       const result = await ImagePicker.launchImageLibraryAsync({

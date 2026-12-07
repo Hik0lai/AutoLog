@@ -11,8 +11,15 @@ expo-env.d.ts
 
 # Native
 .kotlin/
+.gradle/
+.cxx/
 *.orig.*
 *.jks
+*.keystore
+*.apk
+keystore.properties
+signing.properties
+credentials.json
 *.p8
 *.p12
 *.key
