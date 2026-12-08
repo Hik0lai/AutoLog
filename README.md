@@ -4,11 +4,11 @@ AutoLog is a mobile vehicle logbook built for the SoftUni React Native exam. It 
 
 ## Download APK
 
-**Pending publication.** The planned Android release is v1.0.0. The download will be available after the APK is attached to the GitHub Release.
+**The official AutoLog v1.0.0 Android release is available for download.**
 
-Planned download: [AutoLog-v1.0.0.apk](https://github.com/Hik0lai/AutoLog/releases/download/v1.0.0/AutoLog-v1.0.0.apk)
+**Download:** [AutoLog-v1.0.0.apk](https://github.com/Hik0lai/AutoLog/releases/download/v1.0.0/AutoLog-v1.0.0.apk)
 
-Once published, download the APK to an Android device, open it and approve installation from the downloading app if Android asks. The standalone APK runs without Expo Go or a development server. Access to Supabase requires an internet connection.
+Download the APK to an Android device, open it and approve installation from the downloading app if Android asks. The standalone APK runs without Expo Go or a development server. Access to Supabase requires an internet connection.
 
 ## Main Features
 
